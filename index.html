@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جدول توزيع المياه اليومي - سلطة المياه الفلسطينية (v8.2)</title>
+    <!-- خط Tajawal العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SheetJS لتصدير ملفات Excel (.xlsx) حقيقية -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script>
+        if (window.tailwind) {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Tajawal', 'system-ui', '-apple-system', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #0b3c5d;
+            font-family: 'Tajawal', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+            margin: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* أنماط احتياطية لضمان سلامة المعاينة حتى في حال تعذّر تحميل Tailwind */
+        .hidden { display: none !important; }
+        .grid { display: grid; }
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .items-baseline { align-items: baseline; }
+        .items-end { align-items: flex-end; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .justify-end { justify-content: flex-end; }
+        .flex-col { flex-direction: column; }
+        .flex-wrap { flex-wrap: wrap; }
+        .shrink-0 { flex-shrink: 0; }
+        .min-w-0 { min-width: 0; }
+        .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-1\.5 { gap: 0.375rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-2\.5 { gap: 0.625rem; }
+        .gap-3 { gap: 0.75rem; }
+        .space-y-2 > * + * { margin-top: 0.5rem; }
+        .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+        .space-y-3 > * + * { margin-top: 0.75rem; }
+        .space-y-3\.5 > * + * { margin-top: 0.875rem; }
+        .space-y-4 > * + * { margin-top: 1rem; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        .whitespace-nowrap { white-space: nowrap; }
+        .whitespace-pre-wrap { white-space: pre-wrap; }
+        .cursor-pointer { cursor: pointer; }
+        .cursor-not-allowed { cursor: not-allowed; }
+        .rounded-full { border-radius: 9999px; }
+        .rounded-3xl { border-radius: 1.5rem; }
+        .rounded-2xl { border-radius: 1rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .fixed { position: fixed; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .z-50 { z-index: 50; }
+
+        input[type="time"],
+        input[type="date"],
+        input[type="number"],
+        input[type="text"],
+        select {
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        input:focus,
+        select:focus {
+            border-color: #0284c7 !important;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+        }
+        @keyframes toastFade {
+            from { opacity: 0; transform: translate(-50%, 10px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-show {
+            animation: toastFade 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen antialiased pb-10 bg-white">
+
+    <!-- مدخلات مخفية لرفع الشعار واستيراد JSON -->
+    <input type="file" id="logoFileInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+    <input type="file" id="jsonImportInput" accept="application/json,.json" class="hidden" onchange="handleJsonImport(event)">
+
+    <main class="w-full max-w-md sm:max-w-lg mx-auto px-3.5 py-4 space-y-3.5">
+
+        <!-- 1. الشريط العلوي (رفع الشعار + عنوان متناسق في صف واحد — هوية v8.1 الأصلية) -->
+        <header class="bg-white rounded-3xl border-2 border-[#0b4f8a] p-4 shadow-sm space-y-4">
+            <div dir="rtl" class="flex flex-row items-center justify-start gap-3">
+                <button type="button" id="logoBoxBtn" onclick="triggerLogoUpload()" title="انقر لتغيير الشعار"
+                        class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#f0f9ff] border border-[#bae6fd] flex items-center justify-center overflow-hidden cursor-pointer hover:border-[#0284c7] transition shrink-0">
+                    <svg id="defaultLogoSvg" class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="dropGrad" x1="18" y1="8" x2="46" y2="56" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#38bdf8"/>
+                                <stop offset="100%" stop-color="#0284c7"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M32 6C32 6 12 29.2 12 41C12 52.0457 20.9543 60 32 60C43.0457 60 52 52.0457 52 41C52 29.2 32 6 32 6Z" fill="url(#dropGrad)"/>
+                        <path d="M22 41C22 46.5 26 50.5 31 51" stroke="rgba(255,255,255,0.65)" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                    <img id="customLogoImg" src="https://placehold.co/120x120/f0f9ff/0b4f8a?text=PWA" alt="شعار سلطة المياه الفلسطينية" class="hidden w-full h-full object-contain bg-white p-0.5" onerror="handleLogoLoadError()">
+                </button>
+
+                <div class="flex-1 text-right min-w-0">
+                    <div class="flex flex-col items-start gap-1">
+                        <h1 class="text-lg sm:text-xl md:text-2xl font-extrabold tracking-tight leading-tight text-[#0b4f8a] m-0 whitespace-nowrap">جدول توزيع المياه اليومي</h1>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#f0f9ff] border border-[#bae6fd] text-xs font-bold text-[#0b3c5d] whitespace-nowrap shrink-0">سلطة المياه الفلسطينية</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- أزرار التحكم (3 صفوف ثابتة فقط بدون زر التصدير الشهري المنفصل) -->
+            <div class="space-y-2">
+                <!-- الصف 1 -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="copyReport()"
+                            class="w-full py-2.5 px-3 rounded-full bg-[#0b3c5d] text-white text-sm font-bold hover:bg-[#082d46] active:scale-[0.98] transition cursor-pointer">
+                        نسخ التقرير
+                    </button>
+                    <button type="button" onclick="saveCurrentDay()"
+                            class="w-full py-2.5 px-3 rounded-full bg-[#0ea5e9] text-white text-sm font-bold hover:bg-[#0284c7] active:scale-[0.98] transition cursor-pointer">
+                        حفظ السجل
+                    </button>
+                </div>
+                <!-- الصف 2 -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="openExcelExportModal()"
+                            class="w-full py-2 px-2 rounded-full bg-[#15803d] text-white text-xs sm:text-sm font-bold hover:bg-[#166534] active:scale-[0.98] transition cursor-pointer">
+                        تصدير Excel
+                    </button>
+                    <button type="button" onclick="exportCSV()"
+                            class="w-full py-2 px-2 rounded-full bg-white border border-slate-200 text-[#0b3c5d] text-xs sm:text-sm font-bold hover:bg-slate-50 active:scale-[0.98] transition cursor-pointer">
+                        تصدير CSV
+                    </button>
+                    <button type="button" onclick="exportJSON()"
+                            class="w-full py-2 px-2 rounded-full bg-white border border-slate-200 text-[#0b3c5d] text-xs sm:text-sm font-bold hover:bg-slate-50 active:scale-[0.98] transition cursor-pointer">
+                        تصدير JSON
+                    </button>
+                </div>
+                <!-- الصف 3 -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="triggerJsonImport()"
+                            class="w-full py-2 px-2 rounded-full bg-white border border-slate-200 text-[#0b3c5d] text-xs font-bold hover:bg-slate-50 active:scale-[0.98] transition cursor-pointer">
+                        استيراد JSON
+                    </button>
+                    <button type="button" onclick="openLogsModal()"
+                            class="w-full py-2 px-2 rounded-full bg-white border border-slate-200 text-[#0b3c5d] text-xs font-bold hover:bg-slate-50 active:scale-[0.98] transition cursor-pointer">
+                        السجل المحفوظ
+                    </button>
+                    <button type="button" onclick="confirmClearFields()"
+                            class="w-full py-2 px-2 rounded-full bg-white border border-[#fecaca] text-[#b91c1c] text-xs font-bold hover:bg-[#fef2f2] active:scale-[0.98] transition cursor-pointer">
+                        مسح الحقول
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. البطاقات الأربع العلوية للملخص اليومي -->
+        <section class="grid grid-cols-2 gap-2.5">
+            <div class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#0284c7] p-3.5 text-center shadow-sm">
+                <div class="text-xs sm:text-sm font-extrabold text-slate-700 leading-snug text-center whitespace-nowrap">البلد + الخط الناقل</div>
+                <div class="text-2xl sm:text-3xl font-black text-[#0b3c5d] mt-1 tabular-nums leading-tight text-center" dir="ltr">
+                    <span id="kpi-zone1">0</span> <span class="text-sm font-bold text-slate-500">m³</span>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#0891b2] p-3.5 text-center shadow-sm">
+                <div class="text-xs sm:text-sm font-extrabold text-slate-700 leading-snug text-center whitespace-nowrap">بلدية القرارة</div>
+                <div class="text-2xl sm:text-3xl font-black text-[#0b3c5d] mt-1 tabular-nums leading-tight text-center" dir="ltr">
+                    <span id="kpi-zone2">0</span> <span class="text-sm font-bold text-slate-500">m³</span>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#0b4f8a] p-3.5 text-center shadow-sm">
+                <div class="text-xs sm:text-sm font-extrabold text-slate-700 leading-snug text-center whitespace-nowrap">خزان السطر</div>
+                <div class="text-2xl sm:text-3xl font-black text-[#0b3c5d] mt-1 tabular-nums leading-tight text-center" dir="ltr">
+                    <span id="kpi-zone3">0</span> <span class="text-sm font-bold text-slate-500">m³</span>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl border border-[#bbf7d0] border-t-4 border-t-[#16a34a] p-3.5 text-center shadow-sm">
+                <div class="text-xs sm:text-sm font-extrabold text-[#15803d] leading-snug text-center whitespace-nowrap">الإجمالي اليومي</div>
+                <div class="text-2xl sm:text-3xl font-black text-[#16a34a] mt-1 tabular-nums leading-tight text-center" dir="ltr">
+                    <span id="kpi-total">0</span> <span class="text-sm font-bold text-[#15803d]">m³</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- مربع الإجمالي التراكمي للأيام (محسوب من pwa_water_tracker_logs_final_v1 فقط ولا يتأثر بمسح الحقول) -->
+        <section id="cumulativeBox" aria-label="الإجمالي التراكمي للأيام"
+                 class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#0b4f8a] px-4 py-3 shadow-sm space-y-2">
+            <div class="flex items-baseline justify-between gap-3">
+                <h2 class="text-base sm:text-lg font-extrabold text-[#0b3c5d] text-right m-0">الإجمالي التراكمي للأيام</h2>
+                <span id="cumTotal" class="text-lg sm:text-xl font-black text-[#0b3c5d] tabular-nums" dir="ltr">0 m³</span>
+            </div>
+            <div class="pt-1.5 border-t border-dashed border-slate-200 flex items-center justify-between gap-2 text-[11px] sm:text-xs font-bold text-slate-500">
+                <span id="cumDays">الأيام المحفوظة: 0</span>
+                <span id="cumLastDate">آخر حفظ: —</span>
+            </div>
+            <!-- الصف المصغّر الثاني: ملخص الشهر المحدد وقائمة اختيار الأشهر -->
+            <div class="pt-1.5 border-t border-dashed border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-bold text-[#0b3c5d]">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <label for="cumMonthSelect" class="text-slate-500 whitespace-nowrap">الشهر:</label>
+                    <select id="cumMonthSelect" onchange="setSelectedMonth(this.value)"
+                            class="h-7 px-2 rounded-lg border border-[#bae6fd] bg-[#f0f9ff] text-[#0b3c5d] font-bold text-[11px] sm:text-xs">
+                        <option value="2026-12">ديسمبر (2026-12)</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2 tabular-nums" dir="ltr">
+                    <span id="cumMonthDays" class="text-slate-500" dir="rtl">0 يوم</span>
+                    <span id="cumMonthTotal" class="text-[#15803d] font-black">0 m³</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. التاريخ اليومي وصندوق «وضع التشغيل» (3 أزرار: مفتوح / مغلق / طوارئ) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+            <div>
+                <label for="reportDate" class="block text-xs font-bold text-slate-500 mb-1.5 text-center">تاريخ التقرير</label>
+                <input type="date" id="reportDate" onchange="persistDraft(); updateUI(); renderCumulativeBox();"
+                       class="w-full h-11 px-3 rounded-xl border border-[#bae6fd] bg-white text-[#0b3c5d] font-bold text-sm text-center">
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] sm:text-xs font-extrabold text-[#0b3c5d] text-right shrink-0 whitespace-nowrap">وضع التشغيل</span>
+                    <span id="valveModeBadge" class="text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#f0fdf4] text-[#15803d] border border-[#bbf7d0] truncate min-w-0">
+                        مفعّل: إضافات المحابس المفتوحة
+                    </span>
+                </div>
+
+                <!-- صف واحد أفقي بثلاثة أزرار متجاورة -->
+                <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+                    <button type="button" id="modeOpenBtn" onclick="setValveMode('open')"
+                            class="w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#16a34a] text-white shadow-sm text-center whitespace-nowrap">
+                        مفتوح
+                    </button>
+                    <button type="button" id="modeClosedBtn" onclick="setValveMode('closed')"
+                            class="w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer text-slate-700 hover:text-[#0b4f8a] text-center whitespace-nowrap">
+                        مغلق
+                    </button>
+                    <button type="button" id="emergencyToggleBtn" onclick="toggleEmergencyMode()" aria-pressed="false"
+                            class="w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#fef2f2] text-[#b91c1c] border border-[#fecaca] hover:bg-[#fee2e2] text-center whitespace-nowrap flex items-center justify-center gap-1">
+                        <span id="emergencyDot" class="w-2 h-2 rounded-full bg-[#dc2626] shrink-0"></span>
+                        <span id="emergencyBtnLabel">طوارئ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- بطاقة الطوارئ المطوية -->
+            <div id="emergencyCard" class="hidden rounded-2xl border border-[#fecaca] bg-[#fef2f2]/70 p-3.5 space-y-3 text-right">
+                <div class="flex items-center justify-between gap-2 border-b border-[#fecaca] pb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-extrabold text-[#991b1b]">بطاقة الطوارئ</span>
+                        <span id="emergencyStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#dc2626] text-white">نشط</span>
+                    </div>
+                    <button type="button" onclick="stopEmergencyActive()"
+                            class="px-3 py-1 rounded-full bg-white border border-[#fca5a5] text-[#991b1b] text-xs font-bold hover:bg-[#fee2e2] cursor-pointer">
+                        إيقاف الطوارئ
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div class="flex flex-col items-center">
+                        <label for="emergencyArea" class="w-full text-xs font-bold text-[#7f1d1d] mb-1 text-center">المنطقة</label>
+                        <select id="emergencyArea" onchange="setEmergencyField('area', this.value)"
+                                class="w-full h-10 px-2.5 rounded-xl border border-[#fca5a5] bg-white text-[#0b3c5d] font-bold text-xs text-center">
+                            <option value="عبسان الجديدة">عبسان الجديدة</option>
+                            <option value="بني سهيلا">بني سهيلا</option>
+                            <option value="القرارة">القرارة</option>
+                            <option value="خان يونس السكة +السطر">خان يونس السكة +السطر</option>
+                            <option value="خزان السطر">خزان السطر</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <label for="emergencyStart" class="w-full text-xs font-bold text-[#7f1d1d] mb-1 text-center">وقت البدء</label>
+                        <input type="time" id="emergencyStart" oninput="setEmergencyField('startTime', this.value)"
+                               class="w-full h-10 px-2.5 rounded-xl border border-[#fca5a5] bg-white text-[#0b3c5d] font-bold text-xs text-center">
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <label for="emergencyEnd" class="w-full text-xs font-bold text-[#7f1d1d] mb-1 text-center">وقت الانتهاء</label>
+                        <input type="time" id="emergencyEnd" oninput="setEmergencyField('endTime', this.value)"
+                               class="w-full h-10 px-2.5 rounded-xl border border-[#fca5a5] bg-white text-[#0b3c5d] font-bold text-xs text-center">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div class="flex flex-col items-center">
+                        <label for="emergencyReason" class="w-full text-xs font-bold text-[#7f1d1d] mb-1 text-center">السبب</label>
+                        <input type="text" id="emergencyReason" placeholder="هبوط ضغط أو عطل محبس" oninput="setEmergencyField('reason', this.value)"
+                               class="w-full h-10 px-3 rounded-xl border border-[#fca5a5] bg-white text-[#0b3c5d] font-medium text-xs text-center">
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <label for="emergencyAction" class="w-full text-xs font-bold text-[#7f1d1d] mb-1 text-center">الإجراء</label>
+                        <input type="text" id="emergencyAction" placeholder="تحويل جزئي أو صيانة" oninput="setEmergencyField('action', this.value)"
+                               class="w-full h-10 px-3 rounded-xl border border-[#fca5a5] bg-white text-[#0b3c5d] font-medium text-xs text-center">
+                    </div>
+                </div>
+
+                <p class="text-[11px] font-medium text-[#7f1d1d] text-right m-0">
+                    إيقاف الطوارئ ينهي الحالة ويطوي البطاقة دون مسح الأثر، ولا تظهر في السجل إلا إذا كانت نشطة أو أُدخلت تفاصيل فعلية.
+                </p>
+            </div>
+        </section>
+
+        <!-- 4. بطاقة «1. الفترة الصباحية (ضغط الشبكة)» -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-[#0284c7] p-4 space-y-3.5">
+            <h2 class="text-base sm:text-lg font-extrabold text-[#0b3c5d] text-right m-0">1. الفترة الصباحية (ضغط الشبكة)</h2>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col items-center">
+                    <label for="c1TimeFrom" class="w-full text-xs font-bold text-slate-500 mb-1.5 text-center">الساعة من</label>
+                    <input type="time" id="c1TimeFrom" oninput="setField('c1TimeFrom', this.value)"
+                           class="w-full h-11 px-3 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4]/40 text-[#0b3c5d] font-bold text-sm text-center">
+                </div>
+                <div class="flex flex-col items-center">
+                    <label for="c1TimeTo" class="w-full text-xs font-bold text-slate-500 mb-1.5 text-center">إلى الساعة</label>
+                    <input type="time" id="c1TimeTo" oninput="setField('c1TimeTo', this.value)"
+                           class="w-full h-11 px-3 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4]/40 text-[#0b3c5d] font-bold text-sm text-center">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col items-center">
+                    <label for="c1Pressure1" class="w-full text-xs font-bold text-slate-500 mb-1.5 text-center">ضغط البداية (بار)</label>
+                    <input type="text" inputmode="decimal" id="c1Pressure1" oninput="setField('c1Pressure1', this.value)"
+                           class="w-full h-11 px-3 rounded-xl border border-[#fed7aa] bg-[#fff7ed] text-[#0b3c5d] font-bold text-sm text-center">
+                </div>
+                <div class="flex flex-col items-center">
+                    <label for="c1Pressure2" class="w-full text-xs font-bold text-slate-500 mb-1.5 text-center">ضغط النهاية (بار)</label>
+                    <input type="text" inputmode="decimal" id="c1Pressure2" oninput="setField('c1Pressure2', this.value)"
+                           class="w-full h-11 px-3 rounded-xl border border-[#fed7aa] bg-[#fff7ed] text-[#0b3c5d] font-bold text-sm text-center">
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. بطاقة «2.1 خزان السطر» -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-[#0891b2] p-4 space-y-3.5">
+            <h2 class="text-base sm:text-lg font-extrabold text-[#0b3c5d] text-right m-0">2.1 خزان السطر</h2>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col items-center">
+                    <label for="saterTimeFrom" class="w-full text-xs font-bold text-slate-500 mb-1.5 text-center">الساعة من</label>
+                    <input type="time" id="saterTimeFrom" oninput="setField('saterTimeFrom', this.value)"
+                           class="w-full h-11 px-3 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4]/40 text-[#0b3c5d] font-bold text-sm text-center">
+                </div>
+                <div class="flex flex-col items-center">
+                    <label for="saterTimeTo" class="w-full text-xs font-bold text-slate-500 mb-1.5 text-center">إلى الساعة</label>
+                    <input type="time" id="saterTimeTo" oninput="setField('saterTimeTo', this.value)"
+                           class="w-full h-11 px-3 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4]/40 text-[#0b3c5d] font-bold text-sm text-center">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col items-center">
+                    <label for="saterMeterStart" class="w-full text-xs font-bold text-slate-500 mb-1.5 text-center">قراءة البداية</label>
+                    <input type="number" inputmode="decimal" step="any" id="saterMeterStart" oninput="setField('saterMeterStart', this.value)"
+                           class="w-full h-11 px-3 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4]/40 text-[#0b3c5d] font-bold text-sm text-center">
+                </div>
+                <div class="flex flex-col items-center">
+                    <label for="saterMeterEnd" class="w-full text-xs font-bold text-slate-500 mb-1.5 text-center">قراءة النهاية</label>
+                    <input type="number" inputmode="decimal" step="any" id="saterMeterEnd" oninput="setField('saterMeterEnd', this.value)"
+                           class="w-full h-11 px-3 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4]/40 text-[#0b3c5d] font-bold text-sm text-center">
+                </div>
+            </div>
+
+            <!-- صف المؤشرات الثلاثة -->
+            <div class="grid grid-cols-3 gap-1.5 items-end">
+                <div class="flex flex-col items-center">
+                    <label for="saterEstimatedVal" class="w-full h-7 flex items-center justify-center text-[11px] font-bold text-slate-500 mb-1 text-center whitespace-nowrap">كمية تقديرية</label>
+                    <input type="number" inputmode="decimal" step="any" id="saterEstimatedVal" oninput="setField('saterEstimatedVal', this.value)"
+                           class="w-full h-11 px-2 rounded-xl border border-[#fde68a] bg-[#fef9c3] text-[#0b3c5d] font-bold text-sm text-center">
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="w-full h-7 flex items-center justify-center text-[11px] font-bold text-slate-500 mb-1 text-center whitespace-nowrap">فرق العداد</span>
+                    <div class="w-full h-11 px-1 rounded-xl border border-[#bae6fd] bg-white flex items-center justify-center text-xs sm:text-sm font-black text-[#0b3c5d] tabular-nums text-center whitespace-nowrap" dir="ltr">
+                        <span id="sater-meter-diff">0</span>&nbsp;m³
+                    </div>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="w-full h-7 flex items-center justify-center text-[10px] sm:text-[11px] font-bold text-[#0b4f8a] mb-1 text-center whitespace-nowrap">معدل التدفق /ساعة</span>
+                    <div class="w-full h-11 px-1 rounded-xl border border-[#bae6fd] bg-[#f0f9ff] flex items-center justify-center text-[10px] sm:text-xs font-black text-[#0b3c5d] tabular-nums whitespace-nowrap text-center">
+                        <span id="sater-flow-rate">0 m³/ساعة</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center">
+                <label for="saterNote" class="w-full text-xs font-bold text-slate-500 mb-1.5 text-center">ملاحظة</label>
+                <input type="text" id="saterNote" placeholder="أضف ملاحظة لخزان السطر..." oninput="setField('saterNote', this.value)"
+                       class="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-[#0b3c5d] font-medium text-sm text-center">
+            </div>
+
+            <!-- الصندوق الفرعي: 2.2 تحويل على الشبكة -->
+            <div class="rounded-2xl border border-slate-200 border-r-4 border-r-[#0284c7] bg-white p-3.5 space-y-3">
+                <h3 class="text-sm font-extrabold text-[#0b3c5d] text-right m-0">2.2 تحويل على الشبكة</h3>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="flex flex-col items-center">
+                        <label for="saterConvFrom" class="w-full text-xs font-bold text-slate-500 mb-1 text-center">من الساعة</label>
+                        <input type="time" id="saterConvFrom" oninput="setField('saterConvFrom', this.value)"
+                               class="w-full h-11 px-2.5 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4]/40 text-[#0b3c5d] font-bold text-sm text-center">
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <label for="saterConvTo" class="w-full text-xs font-bold text-slate-500 mb-1 text-center">إلى الساعة</label>
+                        <input type="time" id="saterConvTo" oninput="setField('saterConvTo', this.value)"
+                               class="w-full h-11 px-2.5 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4]/40 text-[#0b3c5d] font-bold text-sm text-center">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 items-end">
+                    <div class="flex flex-col items-center">
+                        <label for="saterConvManualHours" class="w-full h-8 flex items-center justify-center text-[11px] font-bold text-slate-500 mb-1 text-center leading-tight">مدة يدوية (ساعة)</label>
+                        <input type="number" inputmode="decimal" step="any" min="0" id="saterConvManualHours" placeholder="اختياري" oninput="setField('saterConvManualHours', this.value)"
+                               class="w-full h-11 px-2 rounded-xl border border-[#fed7aa] bg-[#fff7ed] text-[#0b3c5d] font-bold text-xs sm:text-sm text-center">
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <label for="saterConvFlowRate" class="w-full h-8 flex items-center justify-center text-[11px] font-bold text-slate-500 mb-1 text-center leading-tight">معدل التدفق</label>
+                        <input type="number" inputmode="decimal" step="any" min="0" id="saterConvFlowRate" oninput="setField('saterConvFlowRate', this.value)"
+                               class="w-full h-11 px-2 rounded-xl border border-[#fed7aa] bg-[#fff7ed] text-[#0b3c5d] font-bold text-xs sm:text-sm text-center">
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="w-full h-8 flex items-center justify-center text-[11px] font-bold text-slate-500 mb-1 text-center leading-tight">كمية التحويل</span>
+                        <div class="w-full h-11 px-1.5 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-xs sm:text-sm font-black text-[#0b3c5d] tabular-nums text-center whitespace-nowrap" dir="ltr">
+                            <span id="sater-conv-qty">0</span>&nbsp;m³
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شريط الملخص السفلي الرباعي -->
+            <div class="grid grid-cols-4 gap-1.5 text-center pt-1">
+                <div class="rounded-xl border border-slate-200 bg-white py-2 px-1">
+                    <div class="text-[10px] sm:text-[11px] font-bold text-slate-500 whitespace-nowrap text-center">فرق العداد</div>
+                    <div class="text-xs font-black text-[#0b3c5d] mt-0.5 tabular-nums text-center" dir="ltr"><span id="sater-sum-meter">0</span> m³</div>
+                </div>
+                <div class="rounded-xl border border-[#fde68a] bg-[#fefce8] py-2 px-1">
+                    <div class="text-[10px] sm:text-[11px] font-bold text-[#92400e] whitespace-nowrap text-center">كمية تقديرية</div>
+                    <div class="text-xs font-black text-[#92400e] mt-0.5 tabular-nums text-center" dir="ltr"><span id="sater-sum-est">0</span> m³</div>
+                </div>
+                <div class="rounded-xl border border-[#bae6fd] bg-white py-2 px-1">
+                    <div class="text-[10px] sm:text-[11px] font-bold text-[#0891b2] whitespace-nowrap text-center">الشبكة</div>
+                    <div class="text-xs font-black text-[#0b3c5d] mt-0.5 tabular-nums text-center" dir="ltr"><span id="sater-sum-net">0</span> m³</div>
+                </div>
+                <div class="rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] py-2 px-1">
+                    <div class="text-[10px] sm:text-[11px] font-bold text-[#15803d] whitespace-nowrap text-center">الإجمالي</div>
+                    <div class="text-xs font-black text-[#16a34a] mt-0.5 tabular-nums text-center" dir="ltr"><span id="sater-sum-total">0</span> m³</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. بطاقة «2.3 منسوب الخزان» (شبكة 4×2) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-[#0891b2] p-4 space-y-3.5">
+            <h2 class="text-base sm:text-lg font-extrabold text-[#0b3c5d] text-right m-0">2.3 منسوب الخزان</h2>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col items-center">
+                    <label for="levelStart" class="w-full text-xs font-bold text-slate-500 mb-1.5 text-center">منسوب البداية</label>
+                    <input type="number" inputmode="decimal" step="0.01" id="levelStart" oninput="setField('levelStart', this.value)"
+                           class="w-full h-11 px-3 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4]/40 text-[#0b3c5d] font-bold text-sm text-center">
+                </div>
+                <div class="flex flex-col items-center">
+                    <label for="levelEnd" class="w-full text-xs font-bold text-slate-500 mb-1.5 text-center">منسوب النهاية</label>
+                    <input type="number" inputmode="decimal" step="0.01" id="levelEnd" oninput="setField('levelEnd', this.value)"
+                           class="w-full h-11 px-3 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4]/40 text-[#0b3c5d] font-bold text-sm text-center">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col items-center">
+                    <label for="levelTimeFrom" class="w-full text-xs font-bold text-slate-500 mb-1.5 text-center">من الساعة</label>
+                    <input type="time" id="levelTimeFrom" oninput="setField('levelTimeFrom', this.value)"
+                           class="w-full h-11 px-3 rounded-xl border border-[#fed7aa] bg-[#fff7ed] text-[#0b3c5d] font-bold text-sm text-center">
+                </div>
+                <div class="flex flex-col items-center">
+                    <label for="levelTimeTo" class="w-full text-xs font-bold text-slate-500 mb-1.5 text-center">إلى الساعة</label>
+                    <input type="time" id="levelTimeTo" oninput="setField('levelTimeTo', this.value)"
+                           class="w-full h-11 px-3 rounded-xl border border-[#fed7aa] bg-[#fff7ed] text-[#0b3c5d] font-bold text-sm text-center">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col items-center">
+                    <span class="w-full text-xs font-bold text-slate-500 mb-1.5 text-center">فرق المنسوب (م)</span>
+                    <div class="w-full h-11 px-3 rounded-xl border border-[#bae6fd] bg-[#f0f9ff] flex items-center justify-center text-sm font-black text-[#0b3c5d] tabular-nums text-center" dir="ltr">
+                        <span id="level-diff">0</span>&nbsp;m
+                    </div>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="w-full text-xs font-bold text-[#0b4f8a] mb-1.5 text-center">كمية المياه (كوب)</span>
+                    <div class="w-full h-11 px-3 rounded-xl border border-[#bae6fd] bg-[#f0f9ff] flex items-center justify-center text-sm font-black text-[#0b3c5d] tabular-nums text-center" dir="ltr">
+                        <span id="level-total">0</span>&nbsp;m³
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col items-center">
+                    <span class="w-full text-xs font-bold text-slate-500 mb-1.5 text-center">عدد الساعات</span>
+                    <div class="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-sm font-black text-[#0b3c5d] tabular-nums text-center" dir="ltr">
+                        <span id="level-hours">0</span>&nbsp;h
+                    </div>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="w-full text-xs font-bold text-[#15803d] mb-1.5 text-center">التدفق/ساعة</span>
+                    <div class="w-full h-11 px-3 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] flex items-center justify-center text-sm font-black text-[#16a34a] tabular-nums text-center" dir="ltr">
+                        <span id="level-rate">0</span>&nbsp;m³/h
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. بطاقة «التقرير اليومي» -->
+        <section id="dailyReportSection" dir="rtl" class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-[#0b4f8a] p-4 space-y-3 text-right">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-extrabold text-[#0b3c5d] text-right m-0">التقرير اليومي</h2>
+                <button type="button" onclick="copyReport()"
+                        class="py-1.5 px-4 rounded-full bg-[#0b3c5d] text-white text-xs font-bold hover:bg-[#082d46] active:scale-[0.98] transition cursor-pointer whitespace-nowrap min-w-fit">
+                    نسخ التقرير
+                </button>
+            </div>
+            <pre id="dailyReportPreview" dir="rtl" class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm font-bold text-[#0b3c5d] whitespace-pre-wrap leading-relaxed font-sans text-right m-0"></pre>
+        </section>
+
+        <!-- 8. قسم السجل اليومي المحفوظ أسفل الصفحة -->
+        <section id="savedLogsSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-[#16a34a] p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-extrabold text-[#0b3c5d] text-right m-0">السجل اليومي المحفوظ</h2>
+                <span id="savedLogsCount" class="px-2.5 py-0.5 rounded-full bg-[#f1f5f9] text-[#0b3c5d] text-xs font-extrabold">0</span>
+            </div>
+            <div id="bottomLogList" class="space-y-2.5"></div>
+            <div id="bottomLogEmptyState" class="text-center py-6 text-sm font-medium text-slate-400">
+                لا توجد سجلات محفوظة بعد. اضغط «حفظ السجل» لإضافة بيانات اليوم.
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نافذة خيارات تصدير Excel (كل السجلات / تصدير شهري) -->
+    <div id="excelExportModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-[1px]" onclick="if(event.target===this)closeExcelExportModal()">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xl w-full max-w-xs p-5 text-center space-y-3.5">
+            <div class="space-y-1">
+                <h3 class="text-base font-extrabold text-[#0b4f8a] m-0">تصدير Excel (.xlsx)</h3>
+                <p id="excelExportMonthHint" class="text-xs font-bold text-slate-500 m-0">اختر نطاق التصدير المطلوب</p>
+            </div>
+            <div class="space-y-2">
+                <button type="button" onclick="exportExcelAllRecords()"
+                        class="w-full py-2.5 px-3 rounded-full bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] transition cursor-pointer">
+                    تصدير كل السجلات (Excel)
+                </button>
+                <button type="button" onclick="exportExcelSelectedMonth()"
+                        class="w-full py-2.5 px-3 rounded-full bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] transition cursor-pointer">
+                    تصدير شهري (Excel)
+                </button>
+            </div>
+            <button type="button" onclick="closeExcelExportModal()"
+                    class="w-full py-2 rounded-full bg-slate-100 text-[#0b3c5d] text-xs font-bold hover:bg-slate-200 transition cursor-pointer">
+                إلغاء
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة التأكيد -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[1px]">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xl w-full max-w-xs p-5 text-center space-y-4">
+            <h3 id="confirmTitle" class="text-base font-extrabold text-[#0b3c5d] m-0">تأكيد</h3>
+            <p id="confirmMessage" class="text-sm text-slate-600 font-medium m-0">هل أنت متأكد؟</p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="closeConfirmModal()" class="py-2.5 rounded-full bg-slate-100 text-[#0b3c5d] text-sm font-bold cursor-pointer">إلغاء</button>
+                <button type="button" id="confirmActionBtn" class="py-2.5 rounded-full bg-[#b91c1c] text-white text-sm font-bold cursor-pointer">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار Toast -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#0b3c5d] text-white px-5 py-2.5 rounded-full text-sm font-bold shadow-lg whitespace-nowrap toast-show">
+        <span id="toastText"></span>
+    </div>
+
+    <script>
+        const STORAGE_LOGS_KEY = 'pwa_water_tracker_logs_final_v1';
+        const STORAGE_DRAFT_KEY = 'pwa_water_tracker_draft_final_v1';
+        const STORAGE_LOGO_KEY = 'pwa_water_tracker_logo_final_v1';
+        const LEGACY_LOGO_KEY = 'pwa_water_tracker_logo_clean_v1';
+
+        const PRESSURE_POINTS = [
+            { p: 1, total: 150, z1: 120, z2: 30 },
+            { p: 2, total: 220, z1: 150, z2: 70 },
+            { p: 3, total: 380, z1: 250, z2: 130 },
+            { p: 4, total: 440, z1: 280, z2: 160 }
+        ];
+
+        const ARABIC_MONTHS = {
+            '01': 'يناير',
+            '02': 'فبراير',
+            '03': 'مارس',
+            '04': 'أبريل',
+            '05': 'مايو',
+            '06': 'يونيو',
+            '07': 'يوليو',
+            '08': 'أغسطس',
+            '09': 'سبتمبر',
+            '10': 'أكتوبر',
+            '11': 'نوفمبر',
+            '12': 'ديسمبر'
+        };
+
+        let state = {};
+        let savedLogs = [];
+        let confirmCallback = null;
+        let selectedMonth = '';
+
+        function formatMonthLabel(ym) {
+            if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || '—';
+            const [, mm] = ym.split('-');
+            return `${ARABIC_MONTHS[mm] || mm} (${ym})`;
+        }
+
+        function readLogsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_LOGS_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function writeLogsToStorage(logs) {
+            try {
+                localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs));
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function getCurrentOrLatestMonth(logs) {
+            const reportDateEl = document.getElementById('reportDate');
+            const reportDateVal = (reportDateEl && reportDateEl.value ? reportDateEl.value : '').slice(0, 7);
+            const months = Array.from(new Set(
+                (logs || []).map(l => (l && typeof l.date === 'string' ? l.date.slice(0, 7) : '')).filter(m => /^\d{4}-\d{2}$/.test(m))
+            )).sort((a, b) => b.localeCompare(a));
+
+            if (selectedMonth && months.includes(selectedMonth)) return selectedMonth;
+            if (reportDateVal && months.includes(reportDateVal)) return reportDateVal;
+            if (months.length) return months[0];
+            if (/^\d{4}-\d{2}$/.test(reportDateVal)) return reportDateVal;
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function setSelectedMonth(ym) {
+            selectedMonth = ym || '';
+            renderCumulativeBox();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                setDefaultDate();
+                initEmptyState();
+                loadDraft();
+                loadLogs();
+                loadSavedLogo();
+                syncInputsFromState();
+                updateUI();
+                renderBottomLogs();
+                renderCumulativeBox();
+            } catch (err) {
+                showToast('حدث خطأ أثناء تهيئة التطبيق');
+            }
+        });
+
+        function setDefaultDate() {
+            const el = document.getElementById('reportDate');
+            if (!el) return;
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            el.value = `${y}-${m}-${d}`;
+        }
+
+        function initEmptyState() {
+            state = {
+                valveMode: 'open',
+                c1TimeFrom: '',
+                c1TimeTo: '',
+                c1Pressure1: '',
+                c1Pressure2: '',
+                saterTimeFrom: '',
+                saterTimeTo: '',
+                saterMeterStart: '',
+                saterMeterEnd: '',
+                saterEstimatedVal: '',
+                saterNote: '',
+                saterConvFrom: '',
+                saterConvTo: '',
+                saterConvManualHours: '',
+                saterConvFlowRate: '',
+                levelStart: '',
+                levelEnd: '',
+                levelTimeFrom: '',
+                levelTimeTo: '',
+                emergency: {
+                    enabled: false,
+                    status: 'none',
+                    area: 'عبسان الجديدة',
+                    startTime: '',
+                    endTime: '',
+                    reason: '',
+                    action: ''
+                }
+            };
+        }
+
+        function syncInputsFromState() {
+            Object.keys(state).forEach(id => {
+                if (id === 'valveMode' || id === 'emergency') return;
+                const el = document.getElementById(id);
+                if (el) el.value = state[id] ?? '';
+            });
+            updateValveModeUI();
+            syncEmergencyUI();
+        }
+
+        function setEmergencyField(field, value) {
+            if (!state.emergency) {
+                state.emergency = { enabled: false, status: 'none', area: 'عبسان الجديدة', startTime: '', endTime: '', reason: '', action: '' };
+            }
+            state.emergency[field] = value;
+            persistDraft();
+        }
+
+        function toggleEmergencyMode() {
+            if (!state.emergency) {
+                state.emergency = { enabled: false, status: 'none', area: 'عبسان الجديدة', startTime: '', endTime: '', reason: '', action: '' };
+            }
+            if (!state.emergency.enabled) {
+                state.emergency.enabled = true;
+                state.emergency.status = 'active';
+                showToast('تم تفعيل وضع الطوارئ (0 m³)');
+            } else {
+                state.emergency.enabled = false;
+                state.emergency.status = 'closed';
+                showToast('تم إيقاف وضع الطوارئ');
+            }
+            syncEmergencyUI();
+            updateValveModeUI();
+            updateUI();
+            persistDraft();
+        }
+
+        function stopEmergencyActive() {
+            if (!state.emergency) return;
+            state.emergency.enabled = false;
+            state.emergency.status = 'closed';
+            syncEmergencyUI();
+            updateValveModeUI();
+            updateUI();
+            persistDraft();
+            showToast('تم إيقاف الطوارئ وطي البطاقة');
+        }
+
+        function syncEmergencyUI() {
+            const em = state.emergency || {};
+            const card = document.getElementById('emergencyCard');
+            const btn = document.getElementById('emergencyToggleBtn');
+            const dot = document.getElementById('emergencyDot');
+            const label = document.getElementById('emergencyBtnLabel');
+            const badge = document.getElementById('emergencyStatusBadge');
+
+            const areaEl = document.getElementById('emergencyArea');
+            const startEl = document.getElementById('emergencyStart');
+            const endEl = document.getElementById('emergencyEnd');
+            const reasonEl = document.getElementById('emergencyReason');
+            const actionEl = document.getElementById('emergencyAction');
+
+            if (areaEl) areaEl.value = em.area || 'عبسان الجديدة';
+            if (startEl) startEl.value = em.startTime || '';
+            if (endEl) endEl.value = em.endTime || '';
+            if (reasonEl) reasonEl.value = em.reason || '';
+            if (actionEl) actionEl.value = em.action || '';
+
+            if (em.enabled) {
+                if (card) card.classList.remove('hidden');
+                if (btn) {
+                    btn.className = 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#dc2626] text-white shadow-sm text-center whitespace-nowrap flex items-center justify-center gap-1';
+                    btn.setAttribute('aria-pressed', 'true');
+                }
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-white animate-pulse shrink-0';
+                if (label) label.textContent = 'طوارئ';
+                if (badge) {
+                    badge.textContent = 'نشط';
+                    badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#dc2626] text-white';
+                }
+            } else {
+                if (card) card.classList.add('hidden');
+                const isClosedWithData = em.status === 'closed' && Boolean(
+                    (em.startTime && em.startTime.trim()) ||
+                    (em.endTime && em.endTime.trim()) ||
+                    (em.reason && em.reason.trim()) ||
+                    (em.action && em.action.trim())
+                );
+                if (btn) {
+                    btn.className = isClosedWithData
+                        ? 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#fff1f2] text-[#991b1b] border border-[#fda4af] hover:bg-[#ffe4e6] text-center whitespace-nowrap flex items-center justify-center gap-1'
+                        : 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#fef2f2] text-[#b91c1c] border border-[#fecaca] hover:bg-[#fee2e2] text-center whitespace-nowrap flex items-center justify-center gap-1';
+                    btn.setAttribute('aria-pressed', 'false');
+                }
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#dc2626] shrink-0';
+                if (label) label.textContent = 'طوارئ';
+                if (badge) {
+                    badge.textContent = 'مغلق';
+                    badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-700 text-white';
+                }
+            }
+        }
+
+        function setValveMode(mode) {
+            if (state.emergency && state.emergency.enabled) {
+                showToast('أزرار مفتوح/مغلق معطلة أثناء وضع الطوارئ');
+                return;
+            }
+            state.valveMode = mode === 'closed' ? 'closed' : 'open';
+            updateValveModeUI();
+            updateUI();
+            persistDraft();
+            showToast(state.valveMode === 'open' ? 'تم تفعيل وضع: مفتوح' : 'تم تفعيل وضع: مغلق');
+        }
+
+        function updateValveModeUI() {
+            const isEmergencyActive = Boolean(state.emergency && state.emergency.enabled);
+            const isOpen = (state.valveMode || 'open') === 'open';
+            const openBtn = document.getElementById('modeOpenBtn');
+            const closedBtn = document.getElementById('modeClosedBtn');
+            const badge = document.getElementById('valveModeBadge');
+            if (!openBtn || !closedBtn || !badge) return;
+
+            if (isEmergencyActive) {
+                const disabledClass = 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-not-allowed bg-slate-200 text-slate-400 border border-slate-300 opacity-60 text-center whitespace-nowrap';
+                openBtn.disabled = true;
+                closedBtn.disabled = true;
+                openBtn.setAttribute('aria-disabled', 'true');
+                closedBtn.setAttribute('aria-disabled', 'true');
+                openBtn.className = disabledClass;
+                closedBtn.className = disabledClass;
+                badge.textContent = 'طوارئ: لا توجد مياه (0 m³)';
+                badge.className = 'text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#fef2f2] text-[#991b1b] border border-[#fecaca] truncate min-w-0';
+                return;
+            }
+
+            openBtn.disabled = false;
+            closedBtn.disabled = false;
+            openBtn.removeAttribute('aria-disabled');
+            closedBtn.removeAttribute('aria-disabled');
+
+            const idleClass = 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer text-slate-700 hover:text-[#0b4f8a] text-center whitespace-nowrap';
+            if (isOpen) {
+                openBtn.className = 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#16a34a] text-white shadow-sm text-center whitespace-nowrap';
+                closedBtn.className = idleClass;
+                badge.textContent = 'مفعّل: إضافات المحابس المفتوحة';
+                badge.className = 'text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#f0fdf4] text-[#15803d] border border-[#bbf7d0] truncate min-w-0';
+            } else {
+                closedBtn.className = 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#0b4f8a] text-white shadow-sm text-center whitespace-nowrap';
+                openBtn.className = idleClass;
+                badge.textContent = 'معطّل: 0 م³/ساعة';
+                badge.className = 'text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#f0f9ff] text-[#0b4f8a] border border-[#bae6fd] truncate min-w-0';
+            }
+        }
+
+        function setField(key, value) {
+            state[key] = value;
+            updateUI();
+            persistDraft();
+        }
+
+        function parsePressureInput(raw) {
+            if (!raw || typeof raw !== 'string') return { avg: 0, valid: false };
+            const normalized = raw.trim().replace(/،/g, ',').replace(/[٫]/g, '.');
+            if (!normalized) return { avg: 0, valid: false };
+
+            if (normalized.includes('_')) {
+                const parts = normalized.split('_').map(s => parseFloat(s.trim())).filter(n => !isNaN(n) && n > 0);
+                if (parts.length === 0) return { avg: 0, valid: false };
+                return { avg: parts.reduce((a, b) => a + b, 0) / parts.length, valid: true };
+            }
+
+            const num = parseFloat(normalized);
+            if (isNaN(num) || num <= 0) return { avg: 0, valid: false };
+            return { avg: num, valid: true };
+        }
+
+        function interpolatePressure(p) {
+            if (p <= PRESSURE_POINTS[0].p) {
+                const ratio = p / PRESSURE_POINTS[0].p;
+                return { total: PRESSURE_POINTS[0].total * ratio, z1: PRESSURE_POINTS[0].z1 * ratio, z2: PRESSURE_POINTS[0].z2 * ratio };
+            }
+            for (let i = 0; i < PRESSURE_POINTS.length - 1; i++) {
+                const a = PRESSURE_POINTS[i];
+                const b = PRESSURE_POINTS[i + 1];
+                if (p >= a.p && p <= b.p) {
+                    const t = (p - a.p) / (b.p - a.p);
+                    return { total: a.total + t * (b.total - a.total), z1: a.z1 + t * (b.z1 - a.z1), z2: a.z2 + t * (b.z2 - a.z2) };
+                }
+            }
+            const last = PRESSURE_POINTS[PRESSURE_POINTS.length - 1];
+            return { total: last.total, z1: last.z1, z2: last.z2 };
+        }
+
+        function computeHours(fromStr, toStr, manualStr) {
+            const manual = parseFloat(manualStr);
+            if (!isNaN(manual) && manual > 0) return manual;
+            if (!fromStr || !toStr) return 0;
+            const [fh, fm] = fromStr.split(':').map(Number);
+            const [th, tm] = toStr.split(':').map(Number);
+            if ([fh, fm, th, tm].some(isNaN)) return 0;
+            let startMin = fh * 60 + fm;
+            let endMin = th * 60 + tm;
+            if (endMin < startMin) endMin += 24 * 60;
+            return Math.max(0, (endMin - startMin) / 60);
+        }
+
+        function computeCalculations() {
+            if (state.emergency && state.emergency.enabled) {
+                return {
+                    morningTotal: 0, meterDiff: 0, estVal: 0, flowRate: 0, convQty: 0,
+                    saterNet: 0, saterTotal: 0, levelDiff: 0, levelTotal: 0, levelHours: 0,
+                    levelRate: 0, zone1: 0, zone2: 0, zone3: 0, total: 0
+                };
+            }
+
+            const p1 = parsePressureInput(state.c1Pressure1);
+            const p2 = parsePressureInput(state.c1Pressure2);
+            let morningZ1 = 0, morningZ2 = 0, morningTotal = 0;
+
+            const c1Hours = computeHours(state.c1TimeFrom, state.c1TimeTo, '');
+            const morningMultiplier = c1Hours > 0 ? c1Hours : 1;
+
+            if (p1.valid && p2.valid) {
+                const interp = interpolatePressure((p1.avg + p2.avg) / 2);
+                morningZ1 = interp.z1 * morningMultiplier;
+                morningZ2 = interp.z2 * morningMultiplier;
+                morningTotal = interp.total * morningMultiplier;
+            } else if (p1.valid || p2.valid) {
+                const interp = interpolatePressure(p1.valid ? p1.avg : p2.avg);
+                morningZ1 = interp.z1 * morningMultiplier;
+                morningZ2 = interp.z2 * morningMultiplier;
+                morningTotal = interp.total * morningMultiplier;
+            }
+
+            const meterStart = parseFloat(state.saterMeterStart);
+            const meterEnd = parseFloat(state.saterMeterEnd);
+            const meterDiff = (!isNaN(meterStart) && !isNaN(meterEnd)) ? Math.max(0, meterEnd - meterStart) : 0;
+            const estVal = Math.max(0, parseFloat(state.saterEstimatedVal) || 0);
+
+            const saterHours = computeHours(state.saterTimeFrom, state.saterTimeTo, '');
+            const flowRate = saterHours > 0 ? meterDiff / saterHours : 0;
+
+            const convHours = computeHours(state.saterConvFrom, state.saterConvTo, state.saterConvManualHours);
+            const convFlow = Math.max(0, parseFloat(state.saterConvFlowRate) || 0);
+            const convQty = convHours * convFlow;
+
+            const saterNet = convQty;
+            const saterTotal = meterDiff + estVal + saterNet;
+
+            const lvlStart = parseFloat(state.levelStart);
+            const lvlEnd = parseFloat(state.levelEnd);
+            const levelDiff = (!isNaN(lvlStart) && !isNaN(lvlEnd)) ? Math.max(0, lvlEnd - lvlStart) : 0;
+            const levelTotal = levelDiff * 700;
+            const levelHours = computeHours(state.levelTimeFrom, state.levelTimeTo, '');
+            const levelRate = levelHours > 0 ? levelTotal / levelHours : 0;
+
+            const isOpen = (state.valveMode || 'open') === 'open';
+            let saterAddonZ1 = 0, saterAddonZ2 = 0;
+            if (isOpen && saterHours > 0) {
+                if (flowRate >= 250 && flowRate <= 350) { saterAddonZ1 = 70 * saterHours; saterAddonZ2 = 30 * saterHours; }
+                else if (flowRate > 350 && flowRate <= 600) { saterAddonZ1 = 120 * saterHours; saterAddonZ2 = 50 * saterHours; }
+            }
+
+            let convAddonZ1 = 0, convAddonZ2 = 0;
+            if (isOpen && convHours > 0) {
+                if (convFlow >= 250 && convFlow <= 350) { convAddonZ1 = 110 * convHours; convAddonZ2 = 50 * convHours; }
+                else if (convFlow > 350 && convFlow <= 600) { convAddonZ1 = 70 * convHours; convAddonZ2 = 30 * convHours; }
+            }
+
+            let levelAddonZ1 = 0, levelAddonZ2 = 0;
+            if (isOpen && levelHours > 0) { levelAddonZ1 = 100 * levelHours; levelAddonZ2 = 50 * levelHours; }
+
+            const zone1 = morningZ1 + saterAddonZ1 + convAddonZ1 + levelAddonZ1;
+            const zone2 = morningZ2 + saterAddonZ2 + convAddonZ2 + levelAddonZ2;
+            const zone3 = saterTotal + levelTotal;
+            const total = zone1 + zone2 + zone3;
+
+            return {
+                morningTotal, meterDiff, estVal, flowRate, convQty, saterNet, saterTotal,
+                levelDiff, levelTotal, levelHours, levelRate, zone1, zone2, zone3, total
+            };
+        }
+
+        function fmt(n) { return Math.round(n || 0).toLocaleString('en-US'); }
+        function fmtDec(n) {
+            const val = Number(n) || 0;
+            return Number.isInteger(val) ? String(val) : val.toFixed(1);
+        }
+
+        function setText(id, val) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val;
+        }
+
+        function updateUI() {
+            const c = computeCalculations();
+            setText('kpi-zone1', fmt(c.zone1));
+            setText('kpi-zone2', fmt(c.zone2));
+            setText('kpi-zone3', fmt(c.zone3));
+            setText('kpi-total', fmt(c.total));
+
+            setText('sater-meter-diff', fmt(c.meterDiff));
+            setText('sater-flow-rate', `${fmt(c.flowRate)} m³/ساعة`);
+            setText('sater-conv-qty', fmt(c.convQty));
+            setText('sater-sum-meter', fmt(c.meterDiff));
+            setText('sater-sum-est', fmt(c.estVal));
+            setText('sater-sum-net', fmt(c.saterNet));
+            setText('sater-sum-total', fmt(c.saterTotal));
+
+            setText('level-diff', fmtDec(c.levelDiff));
+            setText('level-total', fmt(c.levelTotal));
+            setText('level-hours', fmtDec(c.levelHours));
+            setText('level-rate', fmt(c.levelRate));
+
+            setText('dailyReportPreview', buildReportText(c));
+        }
+
+        function renderCumulativeBox() {
+            const logs = readLogsFromStorage();
+            savedLogs = logs.slice();
+
+            const total = logs.reduce((sum, item) => sum + (Number(item.total) || 0), 0);
+            const dates = logs.map(item => item.date).filter(Boolean).sort();
+            const lastDate = dates.length ? dates[dates.length - 1] : '—';
+
+            setText('cumTotal', `${fmt(total)} m³`);
+            setText('cumDays', `الأيام المحفوظة: ${logs.length}`);
+            setText('cumLastDate', `آخر حفظ: ${lastDate}`);
+
+            const monthsSet = new Set(
+                logs.map(item => (item && typeof item.date === 'string' ? item.date.slice(0, 7) : '')).filter(m => /^\d{4}-\d{2}$/.test(m))
+            );
+            const activeYm = getCurrentOrLatestMonth(logs);
+            monthsSet.add(activeYm);
+            selectedMonth = activeYm;
+
+            const monthsSorted = Array.from(monthsSet).sort((a, b) => b.localeCompare(a));
+            const selectEl = document.getElementById('cumMonthSelect');
+            if (selectEl) {
+                selectEl.innerHTML = monthsSorted.map(ym =>
+                    `<option value="${escapeHtml(ym)}" ${ym === activeYm ? 'selected' : ''}>${escapeHtml(formatMonthLabel(ym))}</option>`
+                ).join('');
+            }
+
+            const monthLogs = logs.filter(item => typeof item.date === 'string' && item.date.startsWith(activeYm + '-'));
+            const monthTotal = monthLogs.reduce((sum, item) => sum + (Number(item.total) || 0), 0);
+            setText('cumMonthDays', `${monthLogs.length} يوم`);
+            setText('cumMonthTotal', `${fmt(monthTotal)} m³`);
+        }
+
+        function buildReportText(c) {
+            const dateEl = document.getElementById('reportDate');
+            const dateStr = dateEl ? dateEl.value : '';
+            return [
+                `التاريخ: ${dateStr}`,
+                `خان يونس البلد + الخط الناقل: ${fmt(c.zone1)} m³`,
+                `بلدية القرارة: ${fmt(c.zone2)} m³`,
+                `خزان السطر: ${fmt(c.zone3)} m³`,
+                `الكمية الإجمالية: ${fmt(c.total)} m³`
+            ].join('\n');
+        }
+
+        function copyReport() {
+            const preview = document.getElementById('dailyReportPreview');
+            const text = preview ? (preview.textContent || '') : '';
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); showToast('تم نسخ التقرير اليومي'); }
+            catch (e) { showToast('تعذر النسخ التلقائي'); }
+            document.body.removeChild(ta);
+        }
+
+        function persistDraft() {
+            try {
+                const dateEl = document.getElementById('reportDate');
+                localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify({
+                    date: dateEl ? dateEl.value : '',
+                    state
+                }));
+            } catch (e) {}
+        }
+
+        function loadDraft() {
+            try {
+                const raw = localStorage.getItem(STORAGE_DRAFT_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                const dateEl = document.getElementById('reportDate');
+                if (parsed.date && dateEl) dateEl.value = parsed.date;
+                if (parsed.state && typeof parsed.state === 'object') {
+                    state = Object.assign({}, state, parsed.state);
+                    state.emergency = Object.assign({
+                        enabled: false, status: 'none', area: 'عبسان الجديدة', startTime: '', endTime: '', reason: '', action: ''
+                    }, parsed.state.emergency || {});
+                }
+            } catch (e) {}
+        }
+
+        function loadLogs() {
+            savedLogs = readLogsFromStorage();
+        }
+
+        function buildEmergencySnapshot() {
+            const em = state.emergency || {};
+            const hasDetails = Boolean(
+                (em.startTime && em.startTime.trim()) ||
+                (em.endTime && em.endTime.trim()) ||
+                (em.reason && em.reason.trim()) ||
+                (em.action && em.action.trim())
+            );
+            return {
+                enabled: Boolean(em.enabled),
+                status: em.enabled ? 'نشط' : (hasDetails ? 'مغلق' : 'لا يوجد'),
+                area: em.area || 'عبسان الجديدة',
+                startTime: em.startTime || '',
+                endTime: em.endTime || '',
+                reason: em.reason || '',
+                action: em.action || ''
+            };
+        }
+
+        function saveCurrentDay() {
+            const dateEl = document.getElementById('reportDate');
+            const dateStr = dateEl ? dateEl.value : '';
+            if (!dateStr) { showToast('يرجى تحديد تاريخ التقرير أولاً'); return; }
+            const c = computeCalculations();
+            const entry = {
+                id: Date.now(),
+                date: dateStr,
+                valveMode: state.valveMode || 'open',
+                zone1: Math.round(c.zone1),
+                zone2: Math.round(c.zone2),
+                zone3: Math.round(c.zone3),
+                total: Math.round(c.total),
+                emergency: buildEmergencySnapshot(),
+                state: JSON.parse(JSON.stringify(state))
+            };
+            const logs = readLogsFromStorage();
+            const idx = logs.findIndex(item => item.date === dateStr);
+            if (idx >= 0) logs[idx] = entry;
+            else logs.unshift(entry);
+            logs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+            writeLogsToStorage(logs);
+            savedLogs = logs;
+            renderBottomLogs();
+            renderCumulativeBox();
+            showToast('تم حفظ سجل اليوم بنجاح');
+        }
+
+        function renderBottomLogs() {
+            const logs = readLogsFromStorage();
+            savedLogs = logs;
+            const list = document.getElementById('bottomLogList');
+            const empty = document.getElementById('bottomLogEmptyState');
+            setText('savedLogsCount', String(logs.length));
+            if (!list || !empty) return;
+
+            if (!logs.length) {
+                list.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            list.innerHTML = logs.map(log => {
+                const em = log.emergency || { status: 'لا يوجد' };
+                const hasEmDetails = Boolean(
+                    (em.startTime && em.startTime.trim()) ||
+                    (em.endTime && em.endTime.trim()) ||
+                    (em.reason && em.reason.trim()) ||
+                    (em.action && em.action.trim())
+                );
+                const hasEmergency = em.status === 'نشط' || (em.status === 'مغلق' && hasEmDetails);
+                const emBadge = hasEmergency
+                    ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${em.status === 'نشط' ? 'bg-[#dc2626] text-white' : 'bg-[#fef2f2] text-[#991b1b] border border-[#fecaca]'}">طوارئ: ${em.status}</span>`
+                    : '';
+                const emDetails = hasEmergency
+                    ? `<div class="rounded-xl bg-[#fef2f2] border border-[#fecaca] px-2.5 py-1.5 text-[11px] text-[#7f1d1d] text-right space-y-0.5">
+                        <div><strong>المنطقة:</strong> ${escapeHtml(em.area || '')} ${em.startTime || em.endTime ? `(${escapeHtml(em.startTime || '--:--')} – ${escapeHtml(em.endTime || '--:--')})` : ''}</div>
+                        ${em.reason ? `<div><strong>السبب:</strong> ${escapeHtml(em.reason)}</div>` : ''}
+                        ${em.action ? `<div><strong>الإجراء:</strong> ${escapeHtml(em.action)}</div>` : ''}
+                       </div>`
+                    : '';
+
+                return `
+                    <div class="rounded-2xl border border-slate-200 p-3 bg-white space-y-2">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-extrabold text-[#0b4f8a]">${escapeHtml(log.date)}</span>
+                                ${emBadge}
+                            </div>
+                            <span class="text-xs font-black text-[#16a34a] tabular-nums" dir="ltr">${fmt(log.total)} m³</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-bold text-slate-600">
+                            <div class="rounded-lg bg-slate-50 py-1 px-1">البلد + الخط الناقل: ${fmt(log.zone1)}</div>
+                            <div class="rounded-lg bg-slate-50 py-1 px-1">بلدية القرارة: ${fmt(log.zone2)}</div>
+                            <div class="rounded-lg bg-slate-50 py-1 px-1">خزان السطر: ${fmt(log.zone3)}</div>
+                        </div>
+                        ${emDetails}
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                            <button type="button" onclick="loadLogEntry('${escapeHtml(log.date)}')" class="px-3 py-1 rounded-full bg-[#f0f9ff] text-[#0b4f8a] text-xs font-bold cursor-pointer">تحميل</button>
+                            <button type="button" onclick="deleteLogEntry('${escapeHtml(log.date)}', ${Number(log.id) || 0})" class="px-3 py-1 rounded-full bg-[#fef2f2] text-[#b91c1c] text-xs font-bold cursor-pointer">حذف</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function loadLogEntry(dateStr) {
+            const logs = readLogsFromStorage();
+            const found = logs.find(item => item.date === dateStr);
+            if (!found || !found.state) return;
+            const dateEl = document.getElementById('reportDate');
+            if (dateEl) dateEl.value = found.date;
+            state = Object.assign({}, state, found.state);
+            syncInputsFromState();
+            updateUI();
+            persistDraft();
+            showToast(`تم تحميل سجل ${dateStr}`);
+        }
+
+        function deleteLogEntry(dateStr, logId) {
+            openConfirmModal(
+                'حذف السجل',
+                `هل تريد حذف سجل ${dateStr} من قاعدة التطبيق؟ (ملاحظة: المتصفح لا يحذف ملفات تم تنزيلها مسبقاً من جهازك)`,
+                () => {
+                    const currentLogs = readLogsFromStorage();
+                    const filtered = currentLogs.filter(item => {
+                        if (logId && Number(item.id) === Number(logId)) return false;
+                        return item.date !== dateStr;
+                    });
+                    writeLogsToStorage(filtered);
+                    savedLogs = filtered;
+                    renderBottomLogs();
+                    renderCumulativeBox();
+                    showToast('تم حذف السجل من قاعدة التطبيق');
+                }
+            );
+        }
+
+        function openLogsModal() {
+            const sec = document.getElementById('savedLogsSection');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        /* نافذة خيارات تصدير Excel الذكي */
+        function openExcelExportModal() {
+            const logs = readLogsFromStorage();
+            if (!logs.length) {
+                showToast('لا توجد سجلات محفوظة لتصديرها');
+                return;
+            }
+            const activeYm = getCurrentOrLatestMonth(logs);
+            setText('excelExportMonthHint', `الشهر المحدد: ${formatMonthLabel(activeYm)} • إجمالي السجلات: ${logs.length}`);
+            const modal = document.getElementById('excelExportModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeExcelExportModal() {
+            const modal = document.getElementById('excelExportModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function buildExcelHeaders() {
+            return [
+                'التاريخ', 'وضع التشغيل', 'البلد + الخط الناقل (m³)', 'بلدية القرارة (m³)',
+                'خزان السطر (m³)', 'الإجمالي (m³)', 'حالة الطوارئ', 'منطقة الطوارئ',
+                'بدء الطوارئ', 'انتهاء الطوارئ', 'سبب الطوارئ', 'إجراء الطوارئ'
+            ];
+        }
+
+        function mapExcelRows(logs) {
+            return logs.map(r => {
+                const em = r.emergency || {};
+                return [
+                    r.date,
+                    r.valveMode === 'closed' ? 'مغلق' : 'مفتوح',
+                    Number(r.zone1) || 0,
+                    Number(r.zone2) || 0,
+                    Number(r.zone3) || 0,
+                    Number(r.total) || 0,
+                    em.status || 'لا يوجد',
+                    em.area || '',
+                    em.startTime || '',
+                    em.endTime || '',
+                    em.reason || '',
+                    em.action || ''
+                ];
+            });
+        }
+
+        function exportExcelAllRecords() {
+            closeExcelExportModal();
+            const logs = readLogsFromStorage();
+            if (!logs.length) { showToast('لا توجد سجلات محفوظة لتصديرها'); return; }
+            if (typeof XLSX === 'undefined') { showToast('تعذر تحميل مكتبة Excel، يرجى التحقق من الاتصال بالإنترنت'); return; }
+
+            const ws = XLSX.utils.aoa_to_sheet([buildExcelHeaders(), ...mapExcelRows(logs)]);
+            ws['!cols'] = [
+                { wch: 14 }, { wch: 12 }, { wch: 22 }, { wch: 18 },
+                { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 22 },
+                { wch: 12 }, { wch: 12 }, { wch: 26 }, { wch: 26 }
+            ];
+            const wb = XLSX.utils.book_new();
+            wb.Workbook = { Views: [{ RTL: true }] };
+            XLSX.utils.book_append_sheet(wb, ws, 'كل السجلات');
+            XLSX.writeFile(wb, 'water_distribution_all_logs.xlsx');
+            showToast('تم تصدير كل السجلات (.xlsx)');
+        }
+
+        function exportExcelSelectedMonth() {
+            closeExcelExportModal();
+            const logs = readLogsFromStorage();
+            const ym = getCurrentOrLatestMonth(logs);
+            const monthLogs = logs.filter(r => typeof r.date === 'string' && r.date.startsWith(ym + '-'));
+            if (!monthLogs.length) {
+                showToast(`لا توجد سجلات محفوظة لشهر ${formatMonthLabel(ym)}`);
+                return;
+            }
+            if (typeof XLSX === 'undefined') { showToast('تعذر تحميل مكتبة Excel، يرجى التحقق من الاتصال بالإنترنت'); return; }
+
+            let sumZ1 = 0, sumZ2 = 0, sumZ3 = 0, sumTotal = 0;
+            monthLogs.forEach(r => {
+                sumZ1 += Number(r.zone1) || 0;
+                sumZ2 += Number(r.zone2) || 0;
+                sumZ3 += Number(r.zone3) || 0;
+                sumTotal += Number(r.total) || 0;
+            });
+
+            const summaryRow = [`إجمالي شهر ${ym}`, `${monthLogs.length} يوم`, sumZ1, sumZ2, sumZ3, sumTotal, '', '', '', '', '', ''];
+            const ws = XLSX.utils.aoa_to_sheet([buildExcelHeaders(), ...mapExcelRows(monthLogs), summaryRow]);
+            ws['!cols'] = [
+                { wch: 16 }, { wch: 12 }, { wch: 22 }, { wch: 18 },
+                { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 22 },
+                { wch: 12 }, { wch: 12 }, { wch: 26 }, { wch: 26 }
+            ];
+            const wb = XLSX.utils.book_new();
+            wb.Workbook = { Views: [{ RTL: true }] };
+            XLSX.utils.book_append_sheet(wb, ws, `شهر ${ym}`);
+            XLSX.writeFile(wb, `water_distribution_${ym}.xlsx`);
+            showToast(`تم تصدير سجل شهر ${formatMonthLabel(ym)} (.xlsx)`);
+        }
+
+        function exportCSV() {
+            const logs = readLogsFromStorage();
+            const headers = [
+                'التاريخ', 'وضع التشغيل', 'البلد + الخط الناقل', 'بلدية القرارة',
+                'خزان السطر', 'الإجمالي', 'حالة الطوارئ', 'منطقة الطوارئ',
+                'بدء الطوارئ', 'انتهاء الطوارئ', 'سبب الطوارئ', 'إجراء الطوارئ'
+            ];
+            const rows = logs.map(r => {
+                const em = r.emergency || {};
+                return [
+                    r.date, r.valveMode === 'closed' ? 'مغلق' : 'مفتوح',
+                    r.zone1, r.zone2, r.zone3, r.total,
+                    em.status || 'لا يوجد', em.area || '', em.startTime || '', em.endTime || '', em.reason || '', em.action || ''
+                ];
+            });
+            const csv = '\uFEFF' + [headers, ...rows].map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            downloadFile(csv, 'water_distribution_logs.csv', 'text/csv;charset=utf-8;');
+            showToast('تم تصدير CSV مع بيانات الطوارئ');
+        }
+
+        function exportJSON() {
+            const logs = readLogsFromStorage();
+            const payload = JSON.stringify({
+                exportedAt: new Date().toISOString(),
+                mode: 'final-v8.2',
+                logs,
+                draft: state
+            }, null, 2);
+            downloadFile(payload, 'water_distribution_logs.json', 'application/json');
+            showToast('تم تصدير JSON مع بيانات الطوارئ');
+        }
+
+        function triggerJsonImport() {
+            const input = document.getElementById('jsonImportInput');
+            if (input) input.click();
+        }
+
+        function handleJsonImport(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || '{}'));
+                    if (Array.isArray(parsed.logs)) {
+                        writeLogsToStorage(parsed.logs);
+                        savedLogs = parsed.logs;
+                        renderBottomLogs();
+                        renderCumulativeBox();
+                    }
+                    if (parsed.draft && typeof parsed.draft === 'object') {
+                        state = Object.assign({}, state, parsed.draft);
+                        syncInputsFromState();
+                        updateUI();
+                        persistDraft();
+                    }
+                    showToast('تم استيراد ملف JSON بنجاح');
+                } catch (e) { showToast('ملف JSON غير صالح'); }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function downloadFile(content, filename, mime) {
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function confirmClearFields() {
+            openConfirmModal('مسح الحقول', 'هل تريد تصفير التاريخ وحقول اليوم بالكامل مع الإبقاء على السجلات المحفوظة؟', () => {
+                setDefaultDate();
+                initEmptyState();
+                const inputIds = [
+                    'c1TimeFrom', 'c1TimeTo', 'c1Pressure1', 'c1Pressure2',
+                    'saterTimeFrom', 'saterTimeTo', 'saterMeterStart', 'saterMeterEnd',
+                    'saterEstimatedVal', 'saterNote', 'saterConvFrom', 'saterConvTo',
+                    'saterConvManualHours', 'saterConvFlowRate',
+                    'levelStart', 'levelEnd', 'levelTimeFrom', 'levelTimeTo',
+                    'emergencyStart', 'emergencyEnd', 'emergencyReason', 'emergencyAction'
+                ];
+                inputIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = '';
+                });
+                const areaEl = document.getElementById('emergencyArea');
+                if (areaEl) areaEl.value = 'عبسان الجديدة';
+
+                try {
+                    localStorage.removeItem(STORAGE_DRAFT_KEY);
+                    Object.keys(localStorage).forEach(k => {
+                        if (k.startsWith('pwa_water_tracker_draft_') && k !== STORAGE_LOGS_KEY && k !== STORAGE_LOGO_KEY && k !== LEGACY_LOGO_KEY) {
+                            localStorage.removeItem(k);
+                        }
+                    });
+                } catch (e) {}
+
+                syncInputsFromState();
+                updateUI();
+                renderBottomLogs();
+                renderCumulativeBox();
+                showToast('تم تصفير التاريخ والمسودة مع الإبقاء على السجلات');
+            });
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            confirmCallback = onConfirm;
+            setText('confirmTitle', title);
+            setText('confirmMessage', message);
+            const btn = document.getElementById('confirmActionBtn');
+            const modal = document.getElementById('confirmModal');
+            if (btn) {
+                btn.onclick = () => {
+                    closeConfirmModal();
+                    if (typeof confirmCallback === 'function') confirmCallback();
+                };
+            }
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            if (modal) modal.classList.add('hidden');
+            confirmCallback = null;
+        }
+
+        function triggerLogoUpload() {
+            const input = document.getElementById('logoFileInput');
+            if (input) input.click();
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const dataUrl = String(reader.result || '');
+                try {
+                    localStorage.setItem(STORAGE_LOGO_KEY, dataUrl);
+                    localStorage.setItem(LEGACY_LOGO_KEY, dataUrl);
+                } catch (e) {}
+                applyLogoImage(dataUrl);
+                showToast('تم تحديث الشعار');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function loadSavedLogo() {
+            try {
+                const saved = localStorage.getItem(STORAGE_LOGO_KEY) || localStorage.getItem(LEGACY_LOGO_KEY);
+                if (saved) applyLogoImage(saved);
+            } catch (e) {}
+        }
+
+        function applyLogoImage(src) {
+            const img = document.getElementById('customLogoImg');
+            const svg = document.getElementById('defaultLogoSvg');
+            if (!img || !svg) return;
+            img.src = src;
+            img.classList.remove('hidden');
+            svg.classList.add('hidden');
+        }
+
+        function handleLogoLoadError() {
+            const img = document.getElementById('customLogoImg');
+            const svg = document.getElementById('defaultLogoSvg');
+            if (img) img.classList.add('hidden');
+            if (svg) svg.classList.remove('hidden');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            setText('toastText', msg);
+            if (!toast) return;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+        }
+    </script>
+</body>
+</html>
