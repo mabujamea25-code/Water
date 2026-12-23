@@ -1,24 +1,33 @@
 {
-  "name": "جدول توزيع المياه اليومي",
-  "short_name": "توزيع المياه",
-  "description": "متابعة توزيع المياه اليومي - سلطة المياه الفلسطينية",
+  "name": "متابعة توزيع المياه اليومي - سلطة المياه الفلسطينية",
+  "short_name": "كمية مكروت",
+  "description": "تطبيق جدول كميات التوزيع اليومي لمياه مكروت - سلطة المياه الفلسطينية",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "dir": "rtl",
+  "orientation": "portrait",
   "lang": "ar",
+  "dir": "rtl",
   "background_color": "#ffffff",
   "theme_color": "#0284c7",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
