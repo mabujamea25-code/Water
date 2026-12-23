@@ -1587,6 +1587,72 @@
     });
   }
 </script>
+<script>
+(function () {
+  const LOGS_KEY = 'pwa_water_tracker_logs_final_v1';
+  const DRAFT_KEY = 'pwa_water_tracker_draft_final_v1';
+
+  function resetWaterFields(skipDraftDelete) {
+    const scope = document.querySelector('form') || document;
+    const fields = scope.querySelectorAll('input, textarea, select');
+
+    fields.forEach((el) => {
+      if (el.type === 'file') return;
+      if (el.type === 'checkbox' || el.type === 'radio') {
+        el.checked = false;
+      } else if (el.tagName === 'SELECT') {
+        el.selectedIndex = 0;
+      } else {
+        el.value = '';
+      }
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    if (!skipDraftDelete) {
+      localStorage.removeItem(DRAFT_KEY);
+    }
+  }
+
+  // منع إعادة تحميل الصفحة عند إرسال النموذج
+  document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (form && form.querySelector('input, select, textarea')) {
+      e.preventDefault();
+      // بعد أن يحفظ كودك الأصلي السجل، امسح المسودة والحقول بعد لحظة قصيرة
+      setTimeout(() => resetWaterFields(false), 120);
+    }
+  }, true);
+
+  // التقاط زر "مسح الحقول" أو أي زر يحوي كلمة "مسح" / "clear" / "reset"
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button, input[type="button"], input[type="reset"]');
+    if (!btn) return;
+
+    const label = (btn.textContent || btn.value || '').trim().toLowerCase();
+    const isClearBtn =
+      btn.type === 'reset' ||
+      label.includes('مسح') ||
+      label.includes('تفريغ') ||
+      label.includes('clear') ||
+      label.includes('reset');
+
+    if (isClearBtn) {
+      e.preventDefault();
+      resetWaterFields(false);
+    }
+  }, true);
+
+  // إتاحة الدالة يدوياً عند الحاجة مع ضمان بقاء السجلات المعتمدة
+  window.clearWaterTrackerForm = function () {
+    const existingLogs = localStorage.getItem(LOGS_KEY);
+    resetWaterFields(false);
+    if (existingLogs !== null) {
+      localStorage.setItem(LOGS_KEY, existingLogs);
+    }
+  };
+})();
+</script>
 
 </body>
 </html>
