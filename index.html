@@ -1653,6 +1653,86 @@
   };
 })();
 </script>
+<script>
+(function () {
+  const LOGS_KEY = 'pwa_water_tracker_logs_final_v1';
+
+  function readLogs() {
+    try {
+      const raw = localStorage.getItem(LOGS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function writeLogs(logs) {
+    localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
+  }
+
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('button, a, [role="button"]');
+    if (!btn) return;
+
+    const text = (btn.textContent || '').trim().toLowerCase();
+    const aria = (btn.getAttribute('aria-label') || '').toLowerCase();
+    const isDelete =
+      btn.dataset.action === 'delete' ||
+      text.includes('حذف') ||
+      text.includes('delete') ||
+      aria.includes('حذف') ||
+      aria.includes('delete');
+
+    if (!isDelete) return;
+
+    const row = btn.closest('tr, [data-row], .log-item, .record-item');
+    if (!row) return;
+
+    const logs = readLogs();
+    if (!logs.length) return;
+
+    // تحديد موقع السجل بالـ data-id أو ترتيب الصف داخل الجدول/القائمة
+    const recordId =
+      btn.dataset.id ||
+      row.dataset.id ||
+      btn.getAttribute('data-index') ||
+      row.getAttribute('data-index');
+
+    let nextLogs = logs;
+    let removed = false;
+
+    if (recordId !== null && recordId !== undefined && recordId !== '') {
+      const asNum = Number(recordId);
+      if (Number.isInteger(asNum) && asNum >= 0 && asNum < logs.length && !logs.some(x => String(x?.id) === String(recordId))) {
+        nextLogs = logs.filter((_, idx) => idx !== asNum);
+        removed = true;
+      } else {
+        const filtered = logs.filter((item) => String(item?.id ?? item?.uuid ?? '') !== String(recordId));
+        if (filtered.length !== logs.length) {
+          nextLogs = filtered;
+          removed = true;
+        }
+      }
+    }
+
+    if (!removed) {
+      const container = row.parentElement;
+      const siblings = container ? Array.from(container.children).filter(el => el.matches('tr, [data-row], .log-item, .record-item')) : [];
+      const domIndex = siblings.indexOf(row);
+      if (domIndex >= 0 && domIndex < logs.length) {
+        nextLogs = logs.filter((_, idx) => idx !== domIndex);
+        removed = true;
+      }
+    }
+
+    if (removed) {
+      writeLogs(nextLogs);
+      row.remove();
+    }
+  }, true);
+})();
+</script>
 
 </body>
 </html>
