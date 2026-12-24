@@ -29,6 +29,24 @@
         }
     </script>
     <style>
+        .valve-mode-btn {
+    min-height: 38px !important;
+    line-height: 1.2 !important;
+    overflow: visible !important;
+}
+#modeOpenBtn,
+#modeOpenBtn * {
+    color: #ffffff !important;
+}
+#modeClosedBtn[class*="bg-[#0b4f8a]"],
+#modeClosedBtn[class*="bg-[#0b4f8a]"] * {
+    color: #ffffff !important;
+}
+#emergencyToggleBtn[aria-pressed="true"],
+#emergencyToggleBtn[aria-pressed="true"] * {
+    color: #ffffff !important;
+}
+
         main > header {
     margin-bottom: 14px !important;
     border: 2px solid #0b4f8a !important;
@@ -285,22 +303,22 @@ header .action-btn-themed * {
                     </span>
                 </div>
 
-                <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl">
-                    <button type="button" id="modeOpenBtn" onclick="setValveMode('open')"
-                            class="w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#16a34a] text-white shadow-sm text-center whitespace-nowrap">
-                        مفتوح
-                    </button>
-                    <button type="button" id="modeClosedBtn" onclick="setValveMode('closed')"
-                            class="w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer text-slate-700 hover:text-[#0b4f8a] text-center whitespace-nowrap">
-                        مغلق
-                    </button>
-                    <button type="button" id="emergencyToggleBtn" onclick="toggleEmergencyMode()" aria-pressed="false"
-                            class="w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#fef2f2] text-[#b91c1c] border border-[#fecaca] hover:bg-[#fee2e2] text-center whitespace-nowrap flex items-center justify-center gap-1">
-                        <span id="emergencyDot" class="w-2 h-2 rounded-full bg-[#dc2626] shrink-0"></span>
-                        <span id="emergencyBtnLabel">طوارئ</span>
-                    </button>
-                </div>
-            </div>
+              <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-2xl items-stretch">
+    <button type="button" id="modeOpenBtn" onclick="setValveMode('open')"
+            class="valve-mode-btn w-full min-h-[38px] py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#16a34a] text-white shadow-sm text-center whitespace-nowrap flex items-center justify-center">
+        مفتوح
+    </button>
+    <button type="button" id="modeClosedBtn" onclick="setValveMode('closed')"
+            class="valve-mode-btn w-full min-h-[38px] py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer text-slate-700 hover:text-[#0b4f8a] text-center whitespace-nowrap flex items-center justify-center">
+        مغلق
+    </button>
+    <button type="button" id="emergencyToggleBtn" onclick="toggleEmergencyMode()" aria-pressed="false"
+            class="valve-mode-btn w-full min-h-[38px] py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#fef2f2] text-[#b91c1c] border border-[#fecaca] hover:bg-[#fee2e2] text-center whitespace-nowrap flex items-center justify-center gap-1">
+        <span id="emergencyDot" class="w-2 h-2 rounded-full bg-[#dc2626] shrink-0"></span>
+        <span id="emergencyBtnLabel">طوارئ</span>
+    </button>
+</div>
+
 
             <!-- بطاقة الطوارئ المطوية -->
             <div id="emergencyCard" class="hidden rounded-2xl border border-[#fecaca] bg-[#fef2f2]/70 p-3.5 space-y-3 text-right">
@@ -790,56 +808,59 @@ header .action-btn-themed * {
         }
 
         function syncEmergencyUI() {
-            const em = state.emergency || {};
-            const card = document.getElementById('emergencyCard');
-            const btn = document.getElementById('emergencyToggleBtn');
-            const dot = document.getElementById('emergencyDot');
-            const label = document.getElementById('emergencyBtnLabel');
-            const badge = document.getElementById('emergencyStatusBadge');
+    const em = state.emergency || {};
+    const card = document.getElementById('emergencyCard');
+    const btn = document.getElementById('emergencyToggleBtn');
+    const dot = document.getElementById('emergencyDot');
+    const label = document.getElementById('emergencyBtnLabel');
+    const badge = document.getElementById('emergencyStatusBadge');
 
-            const areaEl = document.getElementById('emergencyArea');
-            const startEl = document.getElementById('emergencyStart');
-            const endEl = document.getElementById('emergencyEnd');
-            const reasonEl = document.getElementById('emergencyReason');
-            const actionEl = document.getElementById('emergencyAction');
+    const areaEl = document.getElementById('emergencyArea');
+    const startEl = document.getElementById('emergencyStart');
+    const endEl = document.getElementById('emergencyEnd');
+    const reasonEl = document.getElementById('emergencyReason');
+    const actionEl = document.getElementById('emergencyAction');
 
-            if (areaEl) areaEl.value = em.area || 'عبسان الجديدة';
-            if (startEl) startEl.value = em.startTime || '';
-            if (endEl) endEl.value = em.endTime || '';
-            if (reasonEl) reasonEl.value = em.reason || '';
-            if (actionEl) actionEl.value = em.action || '';
+    if (areaEl) areaEl.value = em.area || 'عبسان الجديدة';
+    if (startEl) startEl.value = em.startTime || '';
+    if (endEl) endEl.value = em.endTime || '';
+    if (reasonEl) reasonEl.value = em.reason || '';
+    if (actionEl) actionEl.value = em.action || '';
 
-            if (em.enabled) {
-                if (card) card.classList.remove('hidden');
-                if (btn) {
-                    btn.className = 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#dc2626] text-white shadow-sm text-center whitespace-nowrap flex items-center justify-center gap-1';
-                    btn.setAttribute('aria-pressed', 'true');
-                }
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-white animate-pulse shrink-0';
-                if (label) label.textContent = 'طوارئ';
-                if (badge) {
-                    badge.textContent = 'نشط';
-                    badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#dc2626] text-white';
-                }
-            } else {
-                if (card) card.classList.add('hidden');
-                const isClosedWithData = em.status === 'closed' && Boolean(
-                    (em.startTime && em.startTime.trim()) || (em.endTime && em.endTime.trim()) ||
-                    (em.reason && em.reason.trim()) || (em.action && em.action.trim())
-                );
-                if (btn) {
-                    btn.className = isClosedWithData
-                        ? 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#fff1f2] text-[#991b1b] border border-[#fda4af] hover:bg-[#ffe4e6] text-center whitespace-nowrap flex items-center justify-center gap-1'
-                        : 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#fef2f2] text-[#b91c1c] border border-[#fecaca] hover:bg-[#fee2e2] text-center whitespace-nowrap flex items-center justify-center gap-1';
-                    btn.setAttribute('aria-pressed', 'false');
-                }
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#dc2626] shrink-0';
-                if (label) label.textContent = 'طوارئ';
-                if (badge) {
-                    badge.textContent = 'مغلق';
-                    badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-700 text-white';
-                }
-            }
+    if (em.enabled) {
+        if (card) card.classList.remove('hidden');
+        if (btn) {
+            btn.className = 'valve-mode-btn w-full min-h-[38px] py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#dc2626] text-white shadow-sm text-center whitespace-nowrap flex items-center justify-center gap-1';
+            btn.setAttribute('aria-pressed', 'true');
+        }
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-white animate-pulse shrink-0';
+        if (label) label.textContent = 'طوارئ';
+        if (badge) {
+            badge.textContent = 'نشط';
+            badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#dc2626] text-white';
+        }
+    } else {
+        if (card) card.classList.add('hidden');
+        const isClosedWithData = em.status === 'closed' && Boolean(
+            (em.startTime && em.startTime.trim()) ||
+            (em.endTime && em.endTime.trim()) ||
+            (em.reason && em.reason.trim()) ||
+            (em.action && em.action.trim())
+        );
+        if (btn) {
+            btn.className = isClosedWithData
+                ? 'valve-mode-btn w-full min-h-[38px] py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#fff1f2] text-[#991b1b] border border-[#fda4af] hover:bg-[#ffe4e6] text-center whitespace-nowrap flex items-center justify-center gap-1'
+                : 'valve-mode-btn w-full min-h-[38px] py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#fef2f2] text-[#b91c1c] border border-[#fecaca] hover:bg-[#fee2e2] text-center whitespace-nowrap flex items-center justify-center gap-1';
+            btn.setAttribute('aria-pressed', 'false');
+        }
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#dc2626] shrink-0';
+        if (label) label.textContent = 'طوارئ';
+        if (badge) {
+            badge.textContent = 'مغلق';
+            badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-700 text-white';
+        }
+    
+        
         }
 
         function setValveMode(mode) {
@@ -855,35 +876,45 @@ header .action-btn-themed * {
         }
 
         function updateValveModeUI() {
-            const isEmergencyActive = Boolean(state.emergency && state.emergency.enabled);
-            const isOpen = (state.valveMode || 'open') === 'open';
-            const openBtn = document.getElementById('modeOpenBtn');
-            const closedBtn = document.getElementById('modeClosedBtn');
-            const badge = document.getElementById('valveModeBadge');
-            if (!openBtn || !closedBtn || !badge) return;
+    const isEmergencyActive = Boolean(state.emergency && state.emergency.enabled);
+    const isOpen = (state.valveMode || 'open') === 'open';
+    const openBtn = document.getElementById('modeOpenBtn');
+    const closedBtn = document.getElementById('modeClosedBtn');
+    const badge = document.getElementById('valveModeBadge');
+    if (!openBtn || !closedBtn || !badge) return;
 
-            if (isEmergencyActive) {
-                const disabledClass = 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-not-allowed bg-slate-200 text-slate-400 border border-slate-300 opacity-60 text-center whitespace-nowrap';
-                openBtn.disabled = true; closedBtn.disabled = true;
-                openBtn.className = disabledClass; closedBtn.className = disabledClass;
-                badge.textContent = 'طوارئ: لا توجد مياه (0 m³)';
-                badge.className = 'text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#fef2f2] text-[#991b1b] border border-[#fecaca] truncate min-w-0';
-                return;
-            }
+    if (isEmergencyActive) {
+        const disabledClass = 'valve-mode-btn w-full min-h-[38px] py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-not-allowed bg-slate-200 text-slate-400 border border-slate-300 opacity-60 text-center whitespace-nowrap flex items-center justify-center';
+        openBtn.disabled = true;
+        closedBtn.disabled = true;
+        openBtn.setAttribute('aria-disabled', 'true');
+        closedBtn.setAttribute('aria-disabled', 'true');
+        openBtn.className = disabledClass;
+        closedBtn.className = disabledClass;
+        badge.textContent = 'طوارئ: لا توجد مياه (0 m³)';
+        badge.className = 'text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#fef2f2] text-[#991b1b] border border-[#fecaca] truncate min-w-0';
+        return;
+    }
 
-            openBtn.disabled = false; closedBtn.disabled = false;
-            const idleClass = 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer text-slate-700 hover:text-[#0b4f8a] text-center whitespace-nowrap';
-            if (isOpen) {
-                openBtn.className = 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#16a34a] text-white shadow-sm text-center whitespace-nowrap';
-                closedBtn.className = idleClass;
-                badge.textContent = 'مفعّل: إضافات المحابس المفتوحة';
-                badge.className = 'text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#f0fdf4] text-[#15803d] border border-[#bbf7d0] truncate min-w-0';
-            } else {
-                closedBtn.className = 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#0b4f8a] text-white shadow-sm text-center whitespace-nowrap';
-                openBtn.className = idleClass;
-                badge.textContent = 'معطّل: 0 م³/ساعة';
-                badge.className = 'text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#f0f9ff] text-[#0b4f8a] border border-[#bae6fd] truncate min-w-0';
-            }
+    openBtn.disabled = false;
+    closedBtn.disabled = false;
+    openBtn.removeAttribute('aria-disabled');
+    closedBtn.removeAttribute('aria-disabled');
+
+    const idleClass = 'valve-mode-btn w-full min-h-[38px] py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer text-slate-700 hover:text-[#0b4f8a] text-center whitespace-nowrap flex items-center justify-center';
+    if (isOpen) {
+        openBtn.className = 'valve-mode-btn w-full min-h-[38px] py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#16a34a] text-white shadow-sm text-center whitespace-nowrap flex items-center justify-center';
+        closedBtn.className = idleClass;
+        badge.textContent = 'مفعّل: إضافات المحابس المفتوحة';
+        badge.className = 'text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#f0fdf4] text-[#15803d] border border-[#bbf7d0] truncate min-w-0';
+    } else {
+        closedBtn.className = 'valve-mode-btn w-full min-h-[38px] py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#0b4f8a] text-white shadow-sm text-center whitespace-nowrap flex items-center justify-center';
+        openBtn.className = idleClass;
+        badge.textContent = 'معطّل: 0 م³/ساعة';
+        badge.className = 'text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#f0f9ff] text-[#0b4f8a] border border-[#bae6fd] truncate min-w-0';
+    }
+
+
         }
 
         function setField(key, value) {
