@@ -1386,21 +1386,28 @@
             });
         }
 
-        function openConfirmModal(title, message, onConfirm) {
-            confirmCallback = onConfirm;
-            setText('confirmTitle', title); setText('confirmMessage', message);
-            const btn = document.getElementById('confirmActionBtn');
-            const modal = document.getElementById('confirmModal');
-            if (btn) {
-                btn.onclick = () => { closeConfirmModal(); if (typeof confirmCallback === 'function') confirmCallback(); };
-            }
-            if (modal) modal.classList.remove('hidden');
-        }
+      function openConfirmModal(title, message, onConfirm) {
+    const actionToRun = onConfirm;
+    confirmCallback = actionToRun;
+    setText('confirmTitle', title);
+    setText('confirmMessage', message);
+    const btn = document.getElementById('confirmActionBtn');
+    const modal = document.getElementById('confirmModal');
+    if (btn) {
+        btn.onclick = () => {
+            closeConfirmModal();
+            if (typeof actionToRun === 'function') actionToRun();
+        };
+    }
+    if (modal) modal.classList.remove('hidden');
+}
 
-        function closeConfirmModal() {
-            const modal = document.getElementById('confirmModal');
-            if (modal) modal.classList.add('hidden');
-            confirmCallback = null;
+function closeConfirmModal() {
+    const modal = document.getElementById('confirmModal');
+    if (modal) modal.classList.add('hidden');
+    confirmCallback = null;
+}
+ 
         }
 
         function triggerLogoUpload() { const input = document.getElementById('logoFileInput'); if (input) input.click(); }
