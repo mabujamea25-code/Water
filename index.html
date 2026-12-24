@@ -1,4 +1,4 @@
-²<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -6,7 +6,7 @@
     <title>جدول توزيع المياه اليومي - سلطة المياه الفلسطينية (v8.2)</title>
     <!-- خط Tajawal العربي -->
     <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0284c7">
+    <meta name="theme-color" content="#0284c7">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,7 +36,6 @@
             margin: 0;
             -webkit-tap-highlight-color: transparent;
         }
-        /* أنماط احتياطية لضمان سلامة المعاينة حتى في حال تعذّر تحميل Tailwind */
         .hidden { display: none !important; }
         .grid { display: grid; }
         .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
@@ -79,6 +78,15 @@
         .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
         .z-50 { z-index: 50; }
 
+        .zone-emphasis-title {
+            font-size: 0.95rem;
+            font-weight: 900;
+            letter-spacing: -0.01em;
+        }
+        .action-btn-themed {
+            color: #ffffff !important;
+        }
+
         input[type="time"],
         input[type="date"],
         input[type="number"],
@@ -110,7 +118,7 @@
 
     <main class="w-full max-w-md sm:max-w-lg mx-auto px-3.5 py-4 space-y-3.5">
 
-        <!-- 1. الشريط العلوي (رفع الشعار + عنوان متناسق في صف واحد — هوية v8.1 الأصلية) -->
+        <!-- 1. الشريط العلوي -->
         <header class="bg-white rounded-3xl border-2 border-[#0b4f8a] p-4 shadow-sm space-y-4">
             <div dir="rtl" class="flex flex-row items-center justify-start gap-3">
                 <button type="button" id="logoBoxBtn" onclick="triggerLogoUpload()" title="انقر لتغيير الشعار"
@@ -130,52 +138,52 @@
 
                 <div class="flex-1 text-right min-w-0">
                     <div class="flex flex-col items-start gap-1">
-                        <h1 class="text-lg sm:text-xl md:text-2xl font-extrabold tracking-tight leading-tight text-[#0b4f8a] m-0 whitespace-nowrap">جدول توزيع المياه اليومي</h1>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#f0f9ff] border border-[#bae6fd] text-xs font-bold text-[#0b3c5d] whitespace-nowrap shrink-0">سلطة المياه الفلسطينية</span>
+                        <h1 class="text-lg sm:text-xl md:text-2xl font-black tracking-tight leading-tight text-[#0b4f8a] m-0 whitespace-nowrap">جدول توزيع المياه اليومي</h1>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#f0f9ff] border border-[#bae6fd] text-xs font-extrabold text-[#0b3c5d] whitespace-nowrap shrink-0">سلطة المياه الفلسطينية — خان يونس</span>
                     </div>
                 </div>
             </div>
 
-            <!-- أزرار التحكم (3 صفوف ثابتة فقط بدون زر التصدير الشهري المنفصل) -->
+            <!-- أزرار التحكم -->
             <div class="space-y-2">
                 <!-- الصف 1 -->
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" onclick="copyReport()"
-                            class="w-full py-2.5 px-3 rounded-full bg-[#0b3c5d] text-white text-sm font-bold hover:bg-[#082d46] active:scale-[0.98] transition cursor-pointer">
+                            class="action-btn-themed w-full py-2.5 px-3 rounded-full bg-[#0b3c5d] text-white text-sm font-bold hover:bg-[#082d46] active:scale-[0.98] transition cursor-pointer">
                         نسخ التقرير
                     </button>
                     <button type="button" onclick="saveCurrentDay()"
-                            class="w-full py-2.5 px-3 rounded-full bg-[#0ea5e9] text-white text-sm font-bold hover:bg-[#0284c7] active:scale-[0.98] transition cursor-pointer">
+                            class="action-btn-themed w-full py-2.5 px-3 rounded-full bg-[#0ea5e9] text-white text-sm font-bold hover:bg-[#0284c7] active:scale-[0.98] transition cursor-pointer">
                         حفظ السجل
                     </button>
                 </div>
-                <!-- الصف 2 -->
+                <!-- الصف 2: التصدير -->
                 <div class="grid grid-cols-3 gap-2">
                     <button type="button" onclick="openExcelExportModal()"
-                            class="w-full py-2 px-2 rounded-full bg-[#15803d] text-white text-xs sm:text-sm font-bold hover:bg-[#166534] active:scale-[0.98] transition cursor-pointer">
+                            class="action-btn-themed w-full py-2 px-2 rounded-full bg-[#15803d] text-white text-xs sm:text-sm font-bold hover:bg-[#166534] active:scale-[0.98] transition cursor-pointer">
                         تصدير Excel
                     </button>
                     <button type="button" onclick="exportCSV()"
-                            class="w-full py-2 px-2 rounded-full bg-white border border-slate-200 text-[#0b3c5d] text-xs sm:text-sm font-bold hover:bg-slate-50 active:scale-[0.98] transition cursor-pointer">
+                            class="action-btn-themed w-full py-2 px-2 rounded-full bg-[#0f766e] text-white text-xs sm:text-sm font-bold hover:bg-[#115e59] active:scale-[0.98] transition cursor-pointer">
                         تصدير CSV
                     </button>
                     <button type="button" onclick="exportJSON()"
-                            class="w-full py-2 px-2 rounded-full bg-white border border-slate-200 text-[#0b3c5d] text-xs sm:text-sm font-bold hover:bg-slate-50 active:scale-[0.98] transition cursor-pointer">
+                            class="action-btn-themed w-full py-2 px-2 rounded-full bg-[#334155] text-white text-xs sm:text-sm font-bold hover:bg-[#1e293b] active:scale-[0.98] transition cursor-pointer">
                         تصدير JSON
                     </button>
                 </div>
-                <!-- الصف 3 -->
+                <!-- الصف 3: الاستيراد + السجل المحفوظ + مسح الحقول -->
                 <div class="grid grid-cols-3 gap-2">
                     <button type="button" onclick="triggerJsonImport()"
-                            class="w-full py-2 px-2 rounded-full bg-white border border-slate-200 text-[#0b3c5d] text-xs font-bold hover:bg-slate-50 active:scale-[0.98] transition cursor-pointer">
+                            class="action-btn-themed w-full py-2 px-2 rounded-full bg-[#0369a1] text-white text-xs font-bold hover:bg-[#075985] active:scale-[0.98] transition cursor-pointer">
                         استيراد JSON
                     </button>
                     <button type="button" onclick="openLogsModal()"
-                            class="w-full py-2 px-2 rounded-full bg-white border border-slate-200 text-[#0b3c5d] text-xs font-bold hover:bg-slate-50 active:scale-[0.98] transition cursor-pointer">
+                            class="action-btn-themed w-full py-2 px-2 rounded-full bg-[#0b3c5d] text-white text-xs font-bold hover:bg-[#082d46] active:scale-[0.98] transition cursor-pointer">
                         السجل المحفوظ
                     </button>
                     <button type="button" onclick="confirmClearFields()"
-                            class="w-full py-2 px-2 rounded-full bg-white border border-[#fecaca] text-[#b91c1c] text-xs font-bold hover:bg-[#fef2f2] active:scale-[0.98] transition cursor-pointer">
+                            class="action-btn-themed w-full py-2 px-2 rounded-full bg-[#dc2626] text-white text-xs font-bold hover:bg-[#b91c1c] active:scale-[0.98] transition cursor-pointer">
                         مسح الحقول
                     </button>
                 </div>
@@ -185,32 +193,32 @@
         <!-- 2. البطاقات الأربع العلوية للملخص اليومي -->
         <section class="grid grid-cols-2 gap-2.5">
             <div class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#0284c7] p-3.5 text-center shadow-sm">
-                <div class="text-xs sm:text-sm font-extrabold text-slate-700 leading-snug text-center whitespace-nowrap">البلد + الخط الناقل</div>
+                <div class="zone-emphasis-title text-[#0b3c5d] leading-snug text-center whitespace-nowrap">البلد + الخط الناقل</div>
                 <div class="text-2xl sm:text-3xl font-black text-[#0b3c5d] mt-1 tabular-nums leading-tight text-center" dir="ltr">
                     <span id="kpi-zone1">0</span> <span class="text-sm font-bold text-slate-500">m³</span>
                 </div>
             </div>
             <div class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#0891b2] p-3.5 text-center shadow-sm">
-                <div class="text-xs sm:text-sm font-extrabold text-slate-700 leading-snug text-center whitespace-nowrap">بلدية القرارة</div>
+                <div class="zone-emphasis-title text-[#0b3c5d] leading-snug text-center whitespace-nowrap">بلدية القرارة</div>
                 <div class="text-2xl sm:text-3xl font-black text-[#0b3c5d] mt-1 tabular-nums leading-tight text-center" dir="ltr">
                     <span id="kpi-zone2">0</span> <span class="text-sm font-bold text-slate-500">m³</span>
                 </div>
             </div>
             <div class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#0b4f8a] p-3.5 text-center shadow-sm">
-                <div class="text-xs sm:text-sm font-extrabold text-slate-700 leading-snug text-center whitespace-nowrap">خزان السطر</div>
+                <div class="zone-emphasis-title text-[#0b3c5d] leading-snug text-center whitespace-nowrap">خزان السطر</div>
                 <div class="text-2xl sm:text-3xl font-black text-[#0b3c5d] mt-1 tabular-nums leading-tight text-center" dir="ltr">
                     <span id="kpi-zone3">0</span> <span class="text-sm font-bold text-slate-500">m³</span>
                 </div>
             </div>
             <div class="bg-white rounded-2xl border border-[#bbf7d0] border-t-4 border-t-[#16a34a] p-3.5 text-center shadow-sm">
-                <div class="text-xs sm:text-sm font-extrabold text-[#15803d] leading-snug text-center whitespace-nowrap">الإجمالي اليومي</div>
+                <div class="zone-emphasis-title text-[#15803d] leading-snug text-center whitespace-nowrap">الإجمالي اليومي</div>
                 <div class="text-2xl sm:text-3xl font-black text-[#16a34a] mt-1 tabular-nums leading-tight text-center" dir="ltr">
                     <span id="kpi-total">0</span> <span class="text-sm font-bold text-[#15803d]">m³</span>
                 </div>
             </div>
         </section>
 
-        <!-- مربع الإجمالي التراكمي للأيام (محسوب من pwa_water_tracker_logs_final_v1 فقط ولا يتأثر بمسح الحقول) -->
+        <!-- مربع الإجمالي التراكمي للأيام -->
         <section id="cumulativeBox" aria-label="الإجمالي التراكمي للأيام"
                  class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-[#0b4f8a] px-4 py-3 shadow-sm space-y-2">
             <div class="flex items-baseline justify-between gap-3">
@@ -221,7 +229,6 @@
                 <span id="cumDays">الأيام المحفوظة: 0</span>
                 <span id="cumLastDate">آخر حفظ: —</span>
             </div>
-            <!-- الصف المصغّر الثاني: ملخص الشهر المحدد وقائمة اختيار الأشهر -->
             <div class="pt-1.5 border-t border-dashed border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-bold text-[#0b3c5d]">
                 <div class="flex items-center gap-1.5 min-w-0">
                     <label for="cumMonthSelect" class="text-slate-500 whitespace-nowrap">الشهر:</label>
@@ -237,7 +244,7 @@
             </div>
         </section>
 
-        <!-- 3. التاريخ اليومي وصندوق «وضع التشغيل» (3 أزرار: مفتوح / مغلق / طوارئ) -->
+        <!-- 3. التاريخ اليومي وصندوق «وضع التشغيل» -->
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
             <div>
                 <label for="reportDate" class="block text-xs font-bold text-slate-500 mb-1.5 text-center">تاريخ التقرير</label>
@@ -253,7 +260,6 @@
                     </span>
                 </div>
 
-                <!-- صف واحد أفقي بثلاثة أزرار متجاورة -->
                 <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl">
                     <button type="button" id="modeOpenBtn" onclick="setValveMode('open')"
                             class="w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#16a34a] text-white shadow-sm text-center whitespace-nowrap">
@@ -360,7 +366,7 @@
 
         <!-- 5. بطاقة «2.1 خزان السطر» -->
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-[#0891b2] p-4 space-y-3.5">
-            <h2 class="text-base sm:text-lg font-extrabold text-[#0b3c5d] text-right m-0">2.1 خزان السطر</h2>
+            <h2 class="zone-emphasis-title text-[#0b3c5d] text-right m-0">2.1 خزان السطر</h2>
 
             <div class="grid grid-cols-2 gap-3">
                 <div class="flex flex-col items-center">
@@ -388,7 +394,6 @@
                 </div>
             </div>
 
-            <!-- صف المؤشرات الثلاثة -->
             <div class="grid grid-cols-3 gap-1.5 items-end">
                 <div class="flex flex-col items-center">
                     <label for="saterEstimatedVal" class="w-full h-7 flex items-center justify-center text-[11px] font-bold text-slate-500 mb-1 text-center whitespace-nowrap">كمية تقديرية</label>
@@ -473,7 +478,7 @@
             </div>
         </section>
 
-        <!-- 6. بطاقة «2.3 منسوب الخزان» (شبكة 4×2) -->
+        <!-- 6. بطاقة «2.3 منسوب الخزان» -->
         <section class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-[#0891b2] p-4 space-y-3.5">
             <h2 class="text-base sm:text-lg font-extrabold text-[#0b3c5d] text-right m-0">2.3 منسوب الخزان</h2>
 
@@ -539,7 +544,7 @@
             <div class="flex items-center justify-between gap-2">
                 <h2 class="text-base sm:text-lg font-extrabold text-[#0b3c5d] text-right m-0">التقرير اليومي</h2>
                 <button type="button" onclick="copyReport()"
-                        class="py-1.5 px-4 rounded-full bg-[#0b3c5d] text-white text-xs font-bold hover:bg-[#082d46] active:scale-[0.98] transition cursor-pointer whitespace-nowrap min-w-fit">
+                        class="action-btn-themed py-1.5 px-4 rounded-full bg-[#0b3c5d] text-white text-xs font-bold hover:bg-[#082d46] active:scale-[0.98] transition cursor-pointer whitespace-nowrap min-w-fit">
                     نسخ التقرير
                 </button>
             </div>
@@ -560,7 +565,7 @@
 
     </main>
 
-    <!-- نافذة خيارات تصدير Excel (كل السجلات / تصدير شهري) -->
+    <!-- نافذة خيارات تصدير Excel -->
     <div id="excelExportModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-[1px]" onclick="if(event.target===this)closeExcelExportModal()">
         <div class="bg-white rounded-3xl border border-slate-200 shadow-xl w-full max-w-xs p-5 text-center space-y-3.5">
             <div class="space-y-1">
@@ -569,11 +574,11 @@
             </div>
             <div class="space-y-2">
                 <button type="button" onclick="exportExcelAllRecords()"
-                        class="w-full py-2.5 px-3 rounded-full bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] transition cursor-pointer">
+                        class="action-btn-themed w-full py-2.5 px-3 rounded-full bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] transition cursor-pointer">
                     تصدير كل السجلات (Excel)
                 </button>
                 <button type="button" onclick="exportExcelSelectedMonth()"
-                        class="w-full py-2.5 px-3 rounded-full bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] transition cursor-pointer">
+                        class="action-btn-themed w-full py-2.5 px-3 rounded-full bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] transition cursor-pointer">
                     تصدير شهري (Excel)
                 </button>
             </div>
@@ -591,7 +596,7 @@
             <p id="confirmMessage" class="text-sm text-slate-600 font-medium m-0">هل أنت متأكد؟</p>
             <div class="grid grid-cols-2 gap-2.5">
                 <button type="button" onclick="closeConfirmModal()" class="py-2.5 rounded-full bg-slate-100 text-[#0b3c5d] text-sm font-bold cursor-pointer">إلغاء</button>
-                <button type="button" id="confirmActionBtn" class="py-2.5 rounded-full bg-[#b91c1c] text-white text-sm font-bold cursor-pointer">تأكيد</button>
+                <button type="button" id="confirmActionBtn" class="action-btn-themed py-2.5 rounded-full bg-[#dc2626] text-white text-sm font-bold cursor-pointer">تأكيد</button>
             </div>
         </div>
     </div>
@@ -615,18 +620,9 @@
         ];
 
         const ARABIC_MONTHS = {
-            '01': 'يناير',
-            '02': 'فبراير',
-            '03': 'مارس',
-            '04': 'أبريل',
-            '05': 'مايو',
-            '06': 'يونيو',
-            '07': 'يوليو',
-            '08': 'أغسطس',
-            '09': 'سبتمبر',
-            '10': 'أكتوبر',
-            '11': 'نوفمبر',
-            '12': 'ديسمبر'
+            '01': 'يناير', '02': 'فبراير', '03': 'مارس', '04': 'أبريل',
+            '05': 'مايو', '06': 'يونيو', '07': 'يوليو', '08': 'أغسطس',
+            '09': 'سبتمبر', '10': 'أكتوبر', '11': 'نوفمبر', '12': 'ديسمبر'
         };
 
         let state = {};
@@ -708,32 +704,14 @@
         function initEmptyState() {
             state = {
                 valveMode: 'open',
-                c1TimeFrom: '',
-                c1TimeTo: '',
-                c1Pressure1: '',
-                c1Pressure2: '',
-                saterTimeFrom: '',
-                saterTimeTo: '',
-                saterMeterStart: '',
-                saterMeterEnd: '',
-                saterEstimatedVal: '',
-                saterNote: '',
-                saterConvFrom: '',
-                saterConvTo: '',
-                saterConvManualHours: '',
-                saterConvFlowRate: '',
-                levelStart: '',
-                levelEnd: '',
-                levelTimeFrom: '',
-                levelTimeTo: '',
+                c1TimeFrom: '', c1TimeTo: '', c1Pressure1: '', c1Pressure2: '',
+                saterTimeFrom: '', saterTimeTo: '', saterMeterStart: '', saterMeterEnd: '',
+                saterEstimatedVal: '', saterNote: '',
+                saterConvFrom: '', saterConvTo: '', saterConvManualHours: '', saterConvFlowRate: '',
+                levelStart: '', levelEnd: '', levelTimeFrom: '', levelTimeTo: '',
                 emergency: {
-                    enabled: false,
-                    status: 'none',
-                    area: 'عبسان الجديدة',
-                    startTime: '',
-                    endTime: '',
-                    reason: '',
-                    action: ''
+                    enabled: false, status: 'none', area: 'عبسان الجديدة',
+                    startTime: '', endTime: '', reason: '', action: ''
                 }
             };
         }
@@ -821,10 +799,8 @@
             } else {
                 if (card) card.classList.add('hidden');
                 const isClosedWithData = em.status === 'closed' && Boolean(
-                    (em.startTime && em.startTime.trim()) ||
-                    (em.endTime && em.endTime.trim()) ||
-                    (em.reason && em.reason.trim()) ||
-                    (em.action && em.action.trim())
+                    (em.startTime && em.startTime.trim()) || (em.endTime && em.endTime.trim()) ||
+                    (em.reason && em.reason.trim()) || (em.action && em.action.trim())
                 );
                 if (btn) {
                     btn.className = isClosedWithData
@@ -863,22 +839,14 @@
 
             if (isEmergencyActive) {
                 const disabledClass = 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-not-allowed bg-slate-200 text-slate-400 border border-slate-300 opacity-60 text-center whitespace-nowrap';
-                openBtn.disabled = true;
-                closedBtn.disabled = true;
-                openBtn.setAttribute('aria-disabled', 'true');
-                closedBtn.setAttribute('aria-disabled', 'true');
-                openBtn.className = disabledClass;
-                closedBtn.className = disabledClass;
+                openBtn.disabled = true; closedBtn.disabled = true;
+                openBtn.className = disabledClass; closedBtn.className = disabledClass;
                 badge.textContent = 'طوارئ: لا توجد مياه (0 m³)';
                 badge.className = 'text-[10px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#fef2f2] text-[#991b1b] border border-[#fecaca] truncate min-w-0';
                 return;
             }
 
-            openBtn.disabled = false;
-            closedBtn.disabled = false;
-            openBtn.removeAttribute('aria-disabled');
-            closedBtn.removeAttribute('aria-disabled');
-
+            openBtn.disabled = false; closedBtn.disabled = false;
             const idleClass = 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer text-slate-700 hover:text-[#0b4f8a] text-center whitespace-nowrap';
             if (isOpen) {
                 openBtn.className = 'w-full py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-[#16a34a] text-white shadow-sm text-center whitespace-nowrap';
@@ -903,13 +871,11 @@
             if (!raw || typeof raw !== 'string') return { avg: 0, valid: false };
             const normalized = raw.trim().replace(/،/g, ',').replace(/[٫]/g, '.');
             if (!normalized) return { avg: 0, valid: false };
-
             if (normalized.includes('_')) {
                 const parts = normalized.split('_').map(s => parseFloat(s.trim())).filter(n => !isNaN(n) && n > 0);
-                if (parts.length === 0) return { avg: 0, valid: false };
+                if (!parts.length) return { avg: 0, valid: false };
                 return { avg: parts.reduce((a, b) => a + b, 0) / parts.length, valid: true };
             }
-
             const num = parseFloat(normalized);
             if (isNaN(num) || num <= 0) return { avg: 0, valid: false };
             return { avg: num, valid: true };
@@ -921,8 +887,7 @@
                 return { total: PRESSURE_POINTS[0].total * ratio, z1: PRESSURE_POINTS[0].z1 * ratio, z2: PRESSURE_POINTS[0].z2 * ratio };
             }
             for (let i = 0; i < PRESSURE_POINTS.length - 1; i++) {
-                const a = PRESSURE_POINTS[i];
-                const b = PRESSURE_POINTS[i + 1];
+                const a = PRESSURE_POINTS[i], b = PRESSURE_POINTS[i + 1];
                 if (p >= a.p && p <= b.p) {
                     const t = (p - a.p) / (b.p - a.p);
                     return { total: a.total + t * (b.total - a.total), z1: a.z1 + t * (b.z1 - a.z1), z2: a.z2 + t * (b.z2 - a.z2) };
@@ -939,8 +904,7 @@
             const [fh, fm] = fromStr.split(':').map(Number);
             const [th, tm] = toStr.split(':').map(Number);
             if ([fh, fm, th, tm].some(isNaN)) return 0;
-            let startMin = fh * 60 + fm;
-            let endMin = th * 60 + tm;
+            let startMin = fh * 60 + fm, endMin = th * 60 + tm;
             if (endMin < startMin) endMin += 24 * 60;
             return Math.max(0, (endMin - startMin) / 60);
         }
@@ -953,43 +917,33 @@
                     levelRate: 0, zone1: 0, zone2: 0, zone3: 0, total: 0
                 };
             }
-
             const p1 = parsePressureInput(state.c1Pressure1);
             const p2 = parsePressureInput(state.c1Pressure2);
             let morningZ1 = 0, morningZ2 = 0, morningTotal = 0;
-
             const c1Hours = computeHours(state.c1TimeFrom, state.c1TimeTo, '');
             const morningMultiplier = c1Hours > 0 ? c1Hours : 1;
 
             if (p1.valid && p2.valid) {
                 const interp = interpolatePressure((p1.avg + p2.avg) / 2);
-                morningZ1 = interp.z1 * morningMultiplier;
-                morningZ2 = interp.z2 * morningMultiplier;
-                morningTotal = interp.total * morningMultiplier;
+                morningZ1 = interp.z1 * morningMultiplier; morningZ2 = interp.z2 * morningMultiplier; morningTotal = interp.total * morningMultiplier;
             } else if (p1.valid || p2.valid) {
                 const interp = interpolatePressure(p1.valid ? p1.avg : p2.avg);
-                morningZ1 = interp.z1 * morningMultiplier;
-                morningZ2 = interp.z2 * morningMultiplier;
-                morningTotal = interp.total * morningMultiplier;
+                morningZ1 = interp.z1 * morningMultiplier; morningZ2 = interp.z2 * morningMultiplier; morningTotal = interp.total * morningMultiplier;
             }
 
-            const meterStart = parseFloat(state.saterMeterStart);
-            const meterEnd = parseFloat(state.saterMeterEnd);
+            const meterStart = parseFloat(state.saterMeterStart), meterEnd = parseFloat(state.saterMeterEnd);
             const meterDiff = (!isNaN(meterStart) && !isNaN(meterEnd)) ? Math.max(0, meterEnd - meterStart) : 0;
             const estVal = Math.max(0, parseFloat(state.saterEstimatedVal) || 0);
-
             const saterHours = computeHours(state.saterTimeFrom, state.saterTimeTo, '');
             const flowRate = saterHours > 0 ? meterDiff / saterHours : 0;
 
             const convHours = computeHours(state.saterConvFrom, state.saterConvTo, state.saterConvManualHours);
             const convFlow = Math.max(0, parseFloat(state.saterConvFlowRate) || 0);
             const convQty = convHours * convFlow;
-
             const saterNet = convQty;
             const saterTotal = meterDiff + estVal + saterNet;
 
-            const lvlStart = parseFloat(state.levelStart);
-            const lvlEnd = parseFloat(state.levelEnd);
+            const lvlStart = parseFloat(state.levelStart), lvlEnd = parseFloat(state.levelEnd);
             const levelDiff = (!isNaN(lvlStart) && !isNaN(lvlEnd)) ? Math.max(0, lvlEnd - lvlStart) : 0;
             const levelTotal = levelDiff * 700;
             const levelHours = computeHours(state.levelTimeFrom, state.levelTimeTo, '');
@@ -1001,13 +955,11 @@
                 if (flowRate >= 250 && flowRate <= 350) { saterAddonZ1 = 70 * saterHours; saterAddonZ2 = 30 * saterHours; }
                 else if (flowRate > 350 && flowRate <= 600) { saterAddonZ1 = 120 * saterHours; saterAddonZ2 = 50 * saterHours; }
             }
-
             let convAddonZ1 = 0, convAddonZ2 = 0;
             if (isOpen && convHours > 0) {
                 if (convFlow >= 250 && convFlow <= 350) { convAddonZ1 = 110 * convHours; convAddonZ2 = 50 * convHours; }
                 else if (convFlow > 350 && convFlow <= 600) { convAddonZ1 = 70 * convHours; convAddonZ2 = 30 * convHours; }
             }
-
             let levelAddonZ1 = 0, levelAddonZ2 = 0;
             if (isOpen && levelHours > 0) { levelAddonZ1 = 100 * levelHours; levelAddonZ2 = 50 * levelHours; }
 
@@ -1023,15 +975,8 @@
         }
 
         function fmt(n) { return Math.round(n || 0).toLocaleString('en-US'); }
-        function fmtDec(n) {
-            const val = Number(n) || 0;
-            return Number.isInteger(val) ? String(val) : val.toFixed(1);
-        }
-
-        function setText(id, val) {
-            const el = document.getElementById(id);
-            if (el) el.textContent = val;
-        }
+        function fmtDec(n) { const val = Number(n) || 0; return Number.isInteger(val) ? String(val) : val.toFixed(1); }
+        function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
 
         function updateUI() {
             const c = computeCalculations();
@@ -1059,7 +1004,6 @@
         function renderCumulativeBox() {
             const logs = readLogsFromStorage();
             savedLogs = logs.slice();
-
             const total = logs.reduce((sum, item) => sum + (Number(item.total) || 0), 0);
             const dates = logs.map(item => item.date).filter(Boolean).sort();
             const lastDate = dates.length ? dates[dates.length - 1] : '—';
@@ -1082,7 +1026,6 @@
                     `<option value="${escapeHtml(ym)}" ${ym === activeYm ? 'selected' : ''}>${escapeHtml(formatMonthLabel(ym))}</option>`
                 ).join('');
             }
-
             const monthLogs = logs.filter(item => typeof item.date === 'string' && item.date.startsWith(activeYm + '-'));
             const monthTotal = monthLogs.reduce((sum, item) => sum + (Number(item.total) || 0), 0);
             setText('cumMonthDays', `${monthLogs.length} يوم`);
@@ -1094,10 +1037,10 @@
             const dateStr = dateEl ? dateEl.value : '';
             return [
                 `التاريخ: ${dateStr}`,
-                `خان يونس البلد + الخط الناقل: ${fmt(c.zone1)} m³`,
+                `خان يونس — البلد + الخط الناقل: ${fmt(c.zone1)} m³`,
                 `بلدية القرارة: ${fmt(c.zone2)} m³`,
                 `خزان السطر: ${fmt(c.zone3)} m³`,
-                `الكمية الإجمالية: ${fmt(c.total)} m³`
+                `الإجمالي اليومي: ${fmt(c.total)} m³`
             ].join('\n');
         }
 
@@ -1105,11 +1048,8 @@
             const preview = document.getElementById('dailyReportPreview');
             const text = preview ? (preview.textContent || '') : '';
             const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
+            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
             try { document.execCommand('copy'); showToast('تم نسخ التقرير اليومي'); }
             catch (e) { showToast('تعذر النسخ التلقائي'); }
             document.body.removeChild(ta);
@@ -1118,10 +1058,7 @@
         function persistDraft() {
             try {
                 const dateEl = document.getElementById('reportDate');
-                localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify({
-                    date: dateEl ? dateEl.value : '',
-                    state
-                }));
+                localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify({ date: dateEl ? dateEl.value : '', state }));
             } catch (e) {}
         }
 
@@ -1141,26 +1078,20 @@
             } catch (e) {}
         }
 
-        function loadLogs() {
-            savedLogs = readLogsFromStorage();
-        }
+        function loadLogs() { savedLogs = readLogsFromStorage(); }
 
         function buildEmergencySnapshot() {
             const em = state.emergency || {};
             const hasDetails = Boolean(
-                (em.startTime && em.startTime.trim()) ||
-                (em.endTime && em.endTime.trim()) ||
-                (em.reason && em.reason.trim()) ||
-                (em.action && em.action.trim())
+                (em.startTime && em.startTime.trim()) || (em.endTime && em.endTime.trim()) ||
+                (em.reason && em.reason.trim()) || (em.action && em.action.trim())
             );
             return {
                 enabled: Boolean(em.enabled),
                 status: em.enabled ? 'نشط' : (hasDetails ? 'مغلق' : 'لا يوجد'),
                 area: em.area || 'عبسان الجديدة',
-                startTime: em.startTime || '',
-                endTime: em.endTime || '',
-                reason: em.reason || '',
-                action: em.action || ''
+                startTime: em.startTime || '', endTime: em.endTime || '',
+                reason: em.reason || '', action: em.action || ''
             };
         }
 
@@ -1170,25 +1101,17 @@
             if (!dateStr) { showToast('يرجى تحديد تاريخ التقرير أولاً'); return; }
             const c = computeCalculations();
             const entry = {
-                id: Date.now(),
-                date: dateStr,
-                valveMode: state.valveMode || 'open',
-                zone1: Math.round(c.zone1),
-                zone2: Math.round(c.zone2),
-                zone3: Math.round(c.zone3),
-                total: Math.round(c.total),
-                emergency: buildEmergencySnapshot(),
-                state: JSON.parse(JSON.stringify(state))
+                id: Date.now(), date: dateStr, valveMode: state.valveMode || 'open',
+                zone1: Math.round(c.zone1), zone2: Math.round(c.zone2), zone3: Math.round(c.zone3), total: Math.round(c.total),
+                emergency: buildEmergencySnapshot(), state: JSON.parse(JSON.stringify(state))
             };
             const logs = readLogsFromStorage();
             const idx = logs.findIndex(item => item.date === dateStr);
-            if (idx >= 0) logs[idx] = entry;
-            else logs.unshift(entry);
+            if (idx >= 0) logs[idx] = entry; else logs.unshift(entry);
             logs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
             writeLogsToStorage(logs);
             savedLogs = logs;
-            renderBottomLogs();
-            renderCumulativeBox();
+            renderBottomLogs(); renderCumulativeBox();
             showToast('تم حفظ سجل اليوم بنجاح');
         }
 
@@ -1199,20 +1122,13 @@
             const empty = document.getElementById('bottomLogEmptyState');
             setText('savedLogsCount', String(logs.length));
             if (!list || !empty) return;
-
-            if (!logs.length) {
-                list.innerHTML = '';
-                empty.classList.remove('hidden');
-                return;
-            }
+            if (!logs.length) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
             empty.classList.add('hidden');
             list.innerHTML = logs.map(log => {
                 const em = log.emergency || { status: 'لا يوجد' };
                 const hasEmDetails = Boolean(
-                    (em.startTime && em.startTime.trim()) ||
-                    (em.endTime && em.endTime.trim()) ||
-                    (em.reason && em.reason.trim()) ||
-                    (em.action && em.action.trim())
+                    (em.startTime && em.startTime.trim()) || (em.endTime && em.endTime.trim()) ||
+                    (em.reason && em.reason.trim()) || (em.action && em.action.trim())
                 );
                 const hasEmergency = em.status === 'نشط' || (em.status === 'مغلق' && hasEmDetails);
                 const emBadge = hasEmergency
@@ -1225,9 +1141,8 @@
                         ${em.action ? `<div><strong>الإجراء:</strong> ${escapeHtml(em.action)}</div>` : ''}
                        </div>`
                     : '';
-
                 return `
-                    <div class="rounded-2xl border border-slate-200 p-3 bg-white space-y-2">
+                    <div class="log-item rounded-2xl border border-slate-200 p-3 bg-white space-y-2" data-id="${Number(log.id) || 0}">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <div class="flex items-center gap-2">
                                 <span class="text-sm font-extrabold text-[#0b4f8a]">${escapeHtml(log.date)}</span>
@@ -1243,7 +1158,7 @@
                         ${emDetails}
                         <div class="flex items-center justify-end gap-2 pt-1">
                             <button type="button" onclick="loadLogEntry('${escapeHtml(log.date)}')" class="px-3 py-1 rounded-full bg-[#f0f9ff] text-[#0b4f8a] text-xs font-bold cursor-pointer">تحميل</button>
-                            <button type="button" onclick="deleteLogEntry('${escapeHtml(log.date)}', ${Number(log.id) || 0})" class="px-3 py-1 rounded-full bg-[#fef2f2] text-[#b91c1c] text-xs font-bold cursor-pointer">حذف</button>
+                            <button type="button" data-action="delete" data-id="${Number(log.id) || 0}" onclick="deleteLogEntry('${escapeHtml(log.date)}', ${Number(log.id) || 0})" class="px-3 py-1 rounded-full bg-[#fef2f2] text-[#b91c1c] text-xs font-bold cursor-pointer">حذف</button>
                         </div>
                     </div>
                 `;
@@ -1251,11 +1166,7 @@
         }
 
         function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+            return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
         function loadLogEntry(dateStr) {
@@ -1265,16 +1176,14 @@
             const dateEl = document.getElementById('reportDate');
             if (dateEl) dateEl.value = found.date;
             state = Object.assign({}, state, found.state);
-            syncInputsFromState();
-            updateUI();
-            persistDraft();
+            syncInputsFromState(); updateUI(); persistDraft();
             showToast(`تم تحميل سجل ${dateStr}`);
         }
 
         function deleteLogEntry(dateStr, logId) {
             openConfirmModal(
                 'حذف السجل',
-                `هل تريد حذف سجل ${dateStr} من قاعدة التطبيق؟ (ملاحظة: المتصفح لا يحذف ملفات تم تنزيلها مسبقاً من جهازك)`,
+                `هل تريد حذف سجل ${dateStr} من قاعدة التطبيق؟`,
                 () => {
                     const currentLogs = readLogsFromStorage();
                     const filtered = currentLogs.filter(item => {
@@ -1283,8 +1192,7 @@
                     });
                     writeLogsToStorage(filtered);
                     savedLogs = filtered;
-                    renderBottomLogs();
-                    renderCumulativeBox();
+                    renderBottomLogs(); renderCumulativeBox();
                     showToast('تم حذف السجل من قاعدة التطبيق');
                 }
             );
@@ -1295,13 +1203,9 @@
             if (sec) sec.scrollIntoView({ behavior: 'smooth' });
         }
 
-        /* نافذة خيارات تصدير Excel الذكي */
         function openExcelExportModal() {
             const logs = readLogsFromStorage();
-            if (!logs.length) {
-                showToast('لا توجد سجلات محفوظة لتصديرها');
-                return;
-            }
+            if (!logs.length) { showToast('لا توجد سجلات محفوظة لتصديرها'); return; }
             const activeYm = getCurrentOrLatestMonth(logs);
             setText('excelExportMonthHint', `الشهر المحدد: ${formatMonthLabel(activeYm)} • إجمالي السجلات: ${logs.length}`);
             const modal = document.getElementById('excelExportModal');
@@ -1325,18 +1229,9 @@
             return logs.map(r => {
                 const em = r.emergency || {};
                 return [
-                    r.date,
-                    r.valveMode === 'closed' ? 'مغلق' : 'مفتوح',
-                    Number(r.zone1) || 0,
-                    Number(r.zone2) || 0,
-                    Number(r.zone3) || 0,
-                    Number(r.total) || 0,
-                    em.status || 'لا يوجد',
-                    em.area || '',
-                    em.startTime || '',
-                    em.endTime || '',
-                    em.reason || '',
-                    em.action || ''
+                    r.date, r.valveMode === 'closed' ? 'مغلق' : 'مفتوح',
+                    Number(r.zone1) || 0, Number(r.zone2) || 0, Number(r.zone3) || 0, Number(r.total) || 0,
+                    em.status || 'لا يوجد', em.area || '', em.startTime || '', em.endTime || '', em.reason || '', em.action || ''
                 ];
             });
         }
@@ -1345,14 +1240,8 @@
             closeExcelExportModal();
             const logs = readLogsFromStorage();
             if (!logs.length) { showToast('لا توجد سجلات محفوظة لتصديرها'); return; }
-            if (typeof XLSX === 'undefined') { showToast('تعذر تحميل مكتبة Excel، يرجى التحقق من الاتصال بالإنترنت'); return; }
-
+            if (typeof XLSX === 'undefined') { showToast('تعذر تحميل مكتبة Excel'); return; }
             const ws = XLSX.utils.aoa_to_sheet([buildExcelHeaders(), ...mapExcelRows(logs)]);
-            ws['!cols'] = [
-                { wch: 14 }, { wch: 12 }, { wch: 22 }, { wch: 18 },
-                { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 22 },
-                { wch: 12 }, { wch: 12 }, { wch: 26 }, { wch: 26 }
-            ];
             const wb = XLSX.utils.book_new();
             wb.Workbook = { Views: [{ RTL: true }] };
             XLSX.utils.book_append_sheet(wb, ws, 'كل السجلات');
@@ -1365,27 +1254,12 @@
             const logs = readLogsFromStorage();
             const ym = getCurrentOrLatestMonth(logs);
             const monthLogs = logs.filter(r => typeof r.date === 'string' && r.date.startsWith(ym + '-'));
-            if (!monthLogs.length) {
-                showToast(`لا توجد سجلات محفوظة لشهر ${formatMonthLabel(ym)}`);
-                return;
-            }
-            if (typeof XLSX === 'undefined') { showToast('تعذر تحميل مكتبة Excel، يرجى التحقق من الاتصال بالإنترنت'); return; }
-
+            if (!monthLogs.length) { showToast(`لا توجد سجلات محفوظة لشهر ${formatMonthLabel(ym)}`); return; }
+            if (typeof XLSX === 'undefined') { showToast('تعذر تحميل مكتبة Excel'); return; }
             let sumZ1 = 0, sumZ2 = 0, sumZ3 = 0, sumTotal = 0;
-            monthLogs.forEach(r => {
-                sumZ1 += Number(r.zone1) || 0;
-                sumZ2 += Number(r.zone2) || 0;
-                sumZ3 += Number(r.zone3) || 0;
-                sumTotal += Number(r.total) || 0;
-            });
-
+            monthLogs.forEach(r => { sumZ1 += Number(r.zone1) || 0; sumZ2 += Number(r.zone2) || 0; sumZ3 += Number(r.zone3) || 0; sumTotal += Number(r.total) || 0; });
             const summaryRow = [`إجمالي شهر ${ym}`, `${monthLogs.length} يوم`, sumZ1, sumZ2, sumZ3, sumTotal, '', '', '', '', '', ''];
             const ws = XLSX.utils.aoa_to_sheet([buildExcelHeaders(), ...mapExcelRows(monthLogs), summaryRow]);
-            ws['!cols'] = [
-                { wch: 16 }, { wch: 12 }, { wch: 22 }, { wch: 18 },
-                { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 22 },
-                { wch: 12 }, { wch: 12 }, { wch: 26 }, { wch: 26 }
-            ];
             const wb = XLSX.utils.book_new();
             wb.Workbook = { Views: [{ RTL: true }] };
             XLSX.utils.book_append_sheet(wb, ws, `شهر ${ym}`);
@@ -1395,40 +1269,20 @@
 
         function exportCSV() {
             const logs = readLogsFromStorage();
-            const headers = [
-                'التاريخ', 'وضع التشغيل', 'البلد + الخط الناقل', 'بلدية القرارة',
-                'خزان السطر', 'الإجمالي', 'حالة الطوارئ', 'منطقة الطوارئ',
-                'بدء الطوارئ', 'انتهاء الطوارئ', 'سبب الطوارئ', 'إجراء الطوارئ'
-            ];
-            const rows = logs.map(r => {
-                const em = r.emergency || {};
-                return [
-                    r.date, r.valveMode === 'closed' ? 'مغلق' : 'مفتوح',
-                    r.zone1, r.zone2, r.zone3, r.total,
-                    em.status || 'لا يوجد', em.area || '', em.startTime || '', em.endTime || '', em.reason || '', em.action || ''
-                ];
-            });
-            const csv = '\uFEFF' + [headers, ...rows].map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const rows = mapExcelRows(logs);
+            const csv = '\uFEFF' + [buildExcelHeaders(), ...rows].map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
             downloadFile(csv, 'water_distribution_logs.csv', 'text/csv;charset=utf-8;');
             showToast('تم تصدير CSV مع بيانات الطوارئ');
         }
 
         function exportJSON() {
             const logs = readLogsFromStorage();
-            const payload = JSON.stringify({
-                exportedAt: new Date().toISOString(),
-                mode: 'final-v8.2',
-                logs,
-                draft: state
-            }, null, 2);
+            const payload = JSON.stringify({ exportedAt: new Date().toISOString(), mode: 'final-v8.2', logs, draft: state }, null, 2);
             downloadFile(payload, 'water_distribution_logs.json', 'application/json');
             showToast('تم تصدير JSON مع بيانات الطوارئ');
         }
 
-        function triggerJsonImport() {
-            const input = document.getElementById('jsonImportInput');
-            if (input) input.click();
-        }
+        function triggerJsonImport() { const input = document.getElementById('jsonImportInput'); if (input) input.click(); }
 
         function handleJsonImport(event) {
             const file = event.target.files && event.target.files[0];
@@ -1438,16 +1292,12 @@
                 try {
                     const parsed = JSON.parse(String(reader.result || '{}'));
                     if (Array.isArray(parsed.logs)) {
-                        writeLogsToStorage(parsed.logs);
-                        savedLogs = parsed.logs;
-                        renderBottomLogs();
-                        renderCumulativeBox();
+                        writeLogsToStorage(parsed.logs); savedLogs = parsed.logs;
+                        renderBottomLogs(); renderCumulativeBox();
                     }
                     if (parsed.draft && typeof parsed.draft === 'object') {
                         state = Object.assign({}, state, parsed.draft);
-                        syncInputsFromState();
-                        updateUI();
-                        persistDraft();
+                        syncInputsFromState(); updateUI(); persistDraft();
                     }
                     showToast('تم استيراد ملف JSON بنجاح');
                 } catch (e) { showToast('ملف JSON غير صالح'); }
@@ -1460,11 +1310,8 @@
             const blob = new Blob([content], { type: mime });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+            a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
             URL.revokeObjectURL(url);
         }
 
@@ -1480,41 +1327,22 @@
                     'levelStart', 'levelEnd', 'levelTimeFrom', 'levelTimeTo',
                     'emergencyStart', 'emergencyEnd', 'emergencyReason', 'emergencyAction'
                 ];
-                inputIds.forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.value = '';
-                });
+                inputIds.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
                 const areaEl = document.getElementById('emergencyArea');
                 if (areaEl) areaEl.value = 'عبسان الجديدة';
-
-                try {
-                    localStorage.removeItem(STORAGE_DRAFT_KEY);
-                    Object.keys(localStorage).forEach(k => {
-                        if (k.startsWith('pwa_water_tracker_draft_') && k !== STORAGE_LOGS_KEY && k !== STORAGE_LOGO_KEY && k !== LEGACY_LOGO_KEY) {
-                            localStorage.removeItem(k);
-                        }
-                    });
-                } catch (e) {}
-
-                syncInputsFromState();
-                updateUI();
-                renderBottomLogs();
-                renderCumulativeBox();
+                try { localStorage.removeItem(STORAGE_DRAFT_KEY); } catch (e) {}
+                syncInputsFromState(); updateUI(); renderBottomLogs(); renderCumulativeBox();
                 showToast('تم تصفير التاريخ والمسودة مع الإبقاء على السجلات');
             });
         }
 
         function openConfirmModal(title, message, onConfirm) {
             confirmCallback = onConfirm;
-            setText('confirmTitle', title);
-            setText('confirmMessage', message);
+            setText('confirmTitle', title); setText('confirmMessage', message);
             const btn = document.getElementById('confirmActionBtn');
             const modal = document.getElementById('confirmModal');
             if (btn) {
-                btn.onclick = () => {
-                    closeConfirmModal();
-                    if (typeof confirmCallback === 'function') confirmCallback();
-                };
+                btn.onclick = () => { closeConfirmModal(); if (typeof confirmCallback === 'function') confirmCallback(); };
             }
             if (modal) modal.classList.remove('hidden');
         }
@@ -1525,10 +1353,7 @@
             confirmCallback = null;
         }
 
-        function triggerLogoUpload() {
-            const input = document.getElementById('logoFileInput');
-            if (input) input.click();
-        }
+        function triggerLogoUpload() { const input = document.getElementById('logoFileInput'); if (input) input.click(); }
 
         function handleLogoUpload(event) {
             const file = event.target.files && event.target.files[0];
@@ -1536,10 +1361,7 @@
             const reader = new FileReader();
             reader.onload = () => {
                 const dataUrl = String(reader.result || '');
-                try {
-                    localStorage.setItem(STORAGE_LOGO_KEY, dataUrl);
-                    localStorage.setItem(LEGACY_LOGO_KEY, dataUrl);
-                } catch (e) {}
+                try { localStorage.setItem(STORAGE_LOGO_KEY, dataUrl); localStorage.setItem(LEGACY_LOGO_KEY, dataUrl); } catch (e) {}
                 applyLogoImage(dataUrl);
                 showToast('تم تحديث الشعار');
             };
@@ -1555,19 +1377,14 @@
         }
 
         function applyLogoImage(src) {
-            const img = document.getElementById('customLogoImg');
-            const svg = document.getElementById('defaultLogoSvg');
+            const img = document.getElementById('customLogoImg'), svg = document.getElementById('defaultLogoSvg');
             if (!img || !svg) return;
-            img.src = src;
-            img.classList.remove('hidden');
-            svg.classList.add('hidden');
+            img.src = src; img.classList.remove('hidden'); svg.classList.add('hidden');
         }
 
         function handleLogoLoadError() {
-            const img = document.getElementById('customLogoImg');
-            const svg = document.getElementById('defaultLogoSvg');
-            if (img) img.classList.add('hidden');
-            if (svg) svg.classList.remove('hidden');
+            const img = document.getElementById('customLogoImg'), svg = document.getElementById('defaultLogoSvg');
+            if (img) img.classList.add('hidden'); if (svg) svg.classList.remove('hidden');
         }
 
         let toastTimer = null;
@@ -1580,964 +1397,348 @@
             toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
         }
     </script>
+
     <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js');
-    });
-  }
-</script>
-<script>
-(function () {
-  const LOGS_KEY = 'pwa_water_tracker_logs_final_v1';
-  const DRAFT_KEY = 'pwa_water_tracker_draft_final_v1';
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js');
+            });
+        }
+    </script>
 
-  function resetWaterFields(skipDraftDelete) {
-    const scope = document.querySelector('form') || document;
-    const fields = scope.querySelectorAll('input, textarea, select');
+    <!-- زر لوحة التحكم (مخفي افتراضياً) + نافذة PIN + لوحة التنسيق -->
+    <style id="pwa-custom-theme-style"></style>
 
-    fields.forEach((el) => {
-      if (el.type === 'file') return;
-      if (el.type === 'checkbox' || el.type === 'radio') {
-        el.checked = false;
-      } else if (el.tagName === 'SELECT') {
-        el.selectedIndex = 0;
-      } else {
-        el.value = '';
+    <button id="pwaSettingsToggle" type="button" title="لوحة التحكم والتنسيق"
+      style="display:none;position:fixed;bottom:20px;left:20px;z-index:9998;width:50px;height:50px;border-radius:50%;border:none;background:#0284c7;color:#fff;font-size:22px;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;align-items:center;justify-content:center;">
+      ⚙️
+    </button>
+
+    <div id="pwaPinOverlay"
+      style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:10000;align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:Tajawal,sans-serif;">
+      <div style="background:#fff;color:#0f172a;width:100%;max-width:320px;border-radius:14px;padding:18px;box-shadow:0 20px 40px rgba(0,0,0,.35);">
+        <h3 style="margin:0 0 8px;font-size:17px;font-weight:700;">إدخال رمز PIN</h3>
+        <p style="margin:0 0 12px;font-size:13px;color:#475569;">أدخل الرمز للوصول إلى لوحة التحكم.</p>
+        <input id="pwaPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••"
+          style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:18px;text-align:center;letter-spacing:6px;box-sizing:border-box;margin-bottom:10px;">
+        <div id="pwaPinError" style="display:none;color:#b91c1c;font-size:12px;margin-bottom:8px;">الرمز غير صحيح.</div>
+        <div style="display:flex;gap:8px;">
+          <button id="pwaPinSubmit" type="button" style="flex:1;padding:9px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">دخول</button>
+          <button id="pwaPinCancel" type="button" style="padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;cursor:pointer;">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="pwaSettingsOverlay"
+      style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;align-items:center;justify-content:center;padding:12px;direction:rtl;font-family:Tajawal,sans-serif;">
+      <div style="background:#fff;color:#0f172a;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;border-radius:16px;padding:18px;box-shadow:0 20px 40px rgba(0,0,0,.3);">
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px;">
+          <h3 style="margin:0;font-size:18px;font-weight:700;">لوحة التحكم والتنسيق الشاملة</h3>
+          <div style="display:flex;gap:6px;">
+            <button id="pwaSettingsLock" type="button" title="إخفاء الزر وقفل الجلسة" style="border:none;background:#fef3c7;color:#92400e;padding:0 10px;height:32px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">إخفاء</button>
+            <button id="pwaSettingsClose" type="button" style="border:none;background:#f1f5f9;color:#334155;width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer;">✕</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+          <div style="font-weight:700;font-size:14px;margin-bottom:8px;">1. العناوين والنصوص</div>
+          <label style="display:block;font-size:12px;margin-bottom:4px;">العنوان الرئيسي</label>
+          <input id="cfgMainTitle" type="text" placeholder="اتركه فارغاً للإبقاء على الحالي"
+            style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
+          <label style="display:block;font-size:12px;margin-bottom:4px;">العنوان الفرعي / الجهة</label>
+          <input id="cfgSubTitle" type="text" placeholder="اتركه فارغاً للإبقاء على الحالي"
+            style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+            <input id="cfgEditTextMode" type="checkbox">
+            تفعيل التعديل المباشر لأي عنوان أو نص بالضغط عليه
+          </label>
+        </div>
+
+        <div style="margin-bottom:14px;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+          <div style="font-weight:700;font-size:14px;margin-bottom:8px;">2. الخطوط والسُمك والمحاذاة</div>
+          <label style="display:block;font-size:12px;margin-bottom:4px;">نوع الخط</label>
+          <select id="cfgFontFamily" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;">
+            <option value="'Tajawal', sans-serif">Tajawal (الافتراضي)</option>
+            <option value="'Cairo', sans-serif">Cairo</option>
+            <option value="'Amiri', serif">Amiri</option>
+            <option value="system-ui, -apple-system, sans-serif">خط النظام</option>
+          </select>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <div>
+              <label style="display:block;font-size:12px;margin-bottom:4px;">حجم الخط العام: <span id="lblBaseSize">15</span>px</label>
+              <input id="cfgBaseSize" type="range" min="12" max="22" value="15" style="width:100%;">
+            </div>
+            <div>
+              <label style="display:block;font-size:12px;margin-bottom:4px;">حجم العناوين: <span id="lblHeadingSize">22</span>px</label>
+              <input id="cfgHeadingSize" type="range" min="16" max="34" value="22" style="width:100%;">
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label style="display:block;font-size:12px;margin-bottom:4px;">سُمك الخط (Bold)</label>
+              <select id="cfgFontWeight" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;">
+                <option value="400">عادي (400)</option>
+                <option value="500">متوسط (500)</option>
+                <option value="700" selected>عريض Bold (700)</option>
+                <option value="800">أعرض (800)</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block;font-size:12px;margin-bottom:4px;">محاذاة العناوين</label>
+              <select id="cfgHeadingAlign" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;">
+                <option value="right">يمين</option>
+                <option value="center">وسط</option>
+                <option value="left">يسار</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+          <div style="font-weight:700;font-size:14px;margin-bottom:8px;">3. ألوان البطاقات وتصميمها</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+            <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+              خلفية الصفحة <input id="cfgBgColor" type="color" value="#f1f5f9">
+            </label>
+            <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+              خلفية البطاقات <input id="cfgCardBg" type="color" value="#ffffff">
+            </label>
+            <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+              لون النصوص <input id="cfgTextColor" type="color" value="#0f172a">
+            </label>
+            <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+              لون الحدود <input id="cfgBorderColor" type="color" value="#e2e8f0">
+            </label>
+            <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+              اللون الأساسي <input id="cfgAccentColor" type="color" value="#0284c7">
+            </label>
+            <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+              لون العناوين <input id="cfgHeadingColor" type="color" value="#0f172a">
+            </label>
+          </div>
+          <label style="display:block;font-size:12px;margin-bottom:4px;">استدارة حواف البطاقات: <span id="lblRadius">12</span>px</label>
+          <input id="cfgRadius" type="range" min="0" max="28" value="12" style="width:100%;">
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="pwaSettingsSave" type="button" style="flex:1;padding:10px;border:none;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">حفظ وتطبيق</button>
+          <button id="pwaSettingsCopy" type="button" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-weight:700;cursor:pointer;">نسخ JSON</button>
+          <button id="pwaSettingsReset" type="button" style="padding:10px 12px;border:none;border-radius:10px;background:#fee2e2;color:#b91c1c;font-weight:700;cursor:pointer;">استعادة الافتراضي</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+    (function () {
+      const SETTINGS_KEY = 'pwa_water_tracker_settings_v1';
+      const ADMIN_FLAG_KEY = 'pwa_water_admin_visible_v1';
+      const ADMIN_PIN = '2026';
+
+      const styleEl = document.getElementById('pwa-custom-theme-style');
+      const toggleBtn = document.getElementById('pwaSettingsToggle');
+      const pinOverlay = document.getElementById('pwaPinOverlay');
+      const pinInput = document.getElementById('pwaPinInput');
+      const pinError = document.getElementById('pwaPinError');
+      const overlay = document.getElementById('pwaSettingsOverlay');
+
+      const defaults = {
+        mainTitle: '', subTitle: '',
+        fontFamily: "'Tajawal', sans-serif",
+        baseSize: 15, headingSize: 22, fontWeight: '700', headingAlign: 'right',
+        bgColor: '#f8fafc', cardBg: '#ffffff', textColor: '#0b3c5d',
+        borderColor: '#e2e8f0', accentColor: '#0284c7', headingColor: '#0b4f8a',
+        radius: 16, editTextMode: false
+      };
+
+      function revealToggle() {
+        sessionStorage.setItem(ADMIN_FLAG_KEY, '1');
+        toggleBtn.style.display = 'flex';
       }
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-      el.dispatchEvent(new Event('change', { bubbles: true }));
-    });
 
-    if (!skipDraftDelete) {
-      localStorage.removeItem(DRAFT_KEY);
-    }
-  }
+      function hideToggle() {
+        sessionStorage.removeItem(ADMIN_FLAG_KEY);
+        toggleBtn.style.display = 'none';
+        overlay.style.display = 'none';
+      }
 
-  // منع إعادة تحميل الصفحة عند إرسال النموذج
-  document.addEventListener('submit', (e) => {
-    const form = e.target;
-    if (form && form.querySelector('input, select, textarea')) {
-      e.preventDefault();
-      // بعد أن يحفظ كودك الأصلي السجل، امسح المسودة والحقول بعد لحظة قصيرة
-      setTimeout(() => resetWaterFields(false), 120);
-    }
-  }, true);
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === '1' || sessionStorage.getItem(ADMIN_FLAG_KEY) === '1') {
+        revealToggle();
+      }
 
-  // التقاط زر "مسح الحقول" أو أي زر يحوي كلمة "مسح" / "clear" / "reset"
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button, input[type="button"], input[type="reset"]');
-    if (!btn) return;
+      const titleTarget = document.querySelector('h1') || document.body;
+      let pressTimer = null;
+      const startPress = () => {
+        pressTimer = setTimeout(() => {
+          revealToggle();
+          openPinModal();
+        }, 1200);
+      };
+      const cancelPress = () => { if (pressTimer) clearTimeout(pressTimer); };
+      titleTarget.addEventListener('pointerdown', startPress);
+      titleTarget.addEventListener('pointerup', cancelPress);
+      titleTarget.addEventListener('pointerleave', cancelPress);
+      titleTarget.addEventListener('pointercancel', cancelPress);
 
-    const label = (btn.textContent || btn.value || '').trim().toLowerCase();
-    const isClearBtn =
-      btn.type === 'reset' ||
-      label.includes('مسح') ||
-      label.includes('تفريغ') ||
-      label.includes('clear') ||
-      label.includes('reset');
-
-    if (isClearBtn) {
-      e.preventDefault();
-      resetWaterFields(false);
-    }
-  }, true);
-
-  // إتاحة الدالة يدوياً عند الحاجة مع ضمان بقاء السجلات المعتمدة
-  window.clearWaterTrackerForm = function () {
-    const existingLogs = localStorage.getItem(LOGS_KEY);
-    resetWaterFields(false);
-    if (existingLogs !== null) {
-      localStorage.setItem(LOGS_KEY, existingLogs);
-    }
-  };
-})();
-</script>
-<script>
-(function () {
-  const LOGS_KEY = 'pwa_water_tracker_logs_final_v1';
-
-  function readLogs() {
-    try {
-      const raw = localStorage.getItem(LOGS_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (_) {
-      return [];
-    }
-  }
-
-  function writeLogs(logs) {
-    localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
-  }
-
-  document.addEventListener('click', function (e) {
-    const btn = e.target.closest('button, a, [role="button"]');
-    if (!btn) return;
-
-    const text = (btn.textContent || '').trim().toLowerCase();
-    const aria = (btn.getAttribute('aria-label') || '').toLowerCase();
-    const isDelete =
-      btn.dataset.action === 'delete' ||
-      text.includes('حذف') ||
-      text.includes('delete') ||
-      aria.includes('حذف') ||
-      aria.includes('delete');
-
-    if (!isDelete) return;
-
-    const row = btn.closest('tr, [data-row], .log-item, .record-item');
-    if (!row) return;
-
-    const logs = readLogs();
-    if (!logs.length) return;
-
-    // تحديد موقع السجل بالـ data-id أو ترتيب الصف داخل الجدول/القائمة
-    const recordId =
-      btn.dataset.id ||
-      row.dataset.id ||
-      btn.getAttribute('data-index') ||
-      row.getAttribute('data-index');
-
-    let nextLogs = logs;
-    let removed = false;
-
-    if (recordId !== null && recordId !== undefined && recordId !== '') {
-      const asNum = Number(recordId);
-      if (Number.isInteger(asNum) && asNum >= 0 && asNum < logs.length && !logs.some(x => String(x?.id) === String(recordId))) {
-        nextLogs = logs.filter((_, idx) => idx !== asNum);
-        removed = true;
-      } else {
-        const filtered = logs.filter((item) => String(item?.id ?? item?.uuid ?? '') !== String(recordId));
-        if (filtered.length !== logs.length) {
-          nextLogs = filtered;
-          removed = true;
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(SETTINGS_KEY);
+          return raw ? { ...defaults, ...JSON.parse(raw) } : { ...defaults };
+        } catch (_) {
+          return { ...defaults };
         }
       }
-    }
 
-    if (!removed) {
-      const container = row.parentElement;
-      const siblings = container ? Array.from(container.children).filter(el => el.matches('tr, [data-row], .log-item, .record-item')) : [];
-      const domIndex = siblings.indexOf(row);
-      if (domIndex >= 0 && domIndex < logs.length) {
-        nextLogs = logs.filter((_, idx) => idx !== domIndex);
-        removed = true;
+      function applySettings(cfg) {
+        if (cfg.fontFamily.includes('Cairo') && !document.getElementById('font-cairo')) {
+          const link = document.createElement('link');
+          link.id = 'font-cairo'; link.rel = 'stylesheet';
+          link.href = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800&display=swap';
+          document.head.appendChild(link);
+        }
+        if (cfg.fontFamily.includes('Amiri') && !document.getElementById('font-amiri')) {
+          const link = document.createElement('link');
+          link.id = 'font-amiri'; link.rel = 'stylesheet';
+          link.href = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap';
+          document.head.appendChild(link);
+        }
+
+        styleEl.textContent = `
+          body {
+            font-family: ${cfg.fontFamily} !important;
+            font-size: ${cfg.baseSize}px !important;
+            background-color: ${cfg.bgColor} !important;
+            color: ${cfg.textColor} !important;
+          }
+          h1, h2, h3, h4, .card-title {
+            font-weight: ${cfg.fontWeight} !important;
+            color: ${cfg.headingColor} !important;
+          }
+          h1 { font-size: ${cfg.headingSize}px !important; text-align: ${cfg.headingAlign} !important; }
+          h2 { font-size: ${Math.max(15, cfg.headingSize - 3)}px !important; }
+          main > section, main > header {
+            background-color: ${cfg.cardBg} !important;
+            border-radius: ${cfg.radius}px !important;
+          }
+          #pwaSettingsToggle, #pwaSettingsSave, #pwaPinSubmit {
+            background-color: ${cfg.accentColor} !important;
+          }
+        `;
+
+        if (cfg.mainTitle) {
+          const h1 = document.querySelector('h1');
+          if (h1) h1.textContent = cfg.mainTitle;
+        }
+        if (cfg.subTitle) {
+          const sub = document.querySelector('header span');
+          if (sub) sub.textContent = cfg.subTitle;
+        }
+
+        document.querySelectorAll('h1, h2, h3, h4, p, label, th').forEach((el) => {
+          if (overlay.contains(el) || pinOverlay.contains(el)) return;
+          el.contentEditable = cfg.editTextMode ? 'true' : 'false';
+          el.style.outline = cfg.editTextMode ? '1px dashed #0284c7' : '';
+        });
       }
-    }
 
-    if (removed) {
-      writeLogs(nextLogs);
-      row.remove();
-    }
-  }, true);
-})();
-</script>
-<!-- زر لوحة التحكم (مخفي افتراضياً) + نافذة PIN + لوحة التنسيق -->
-<style id="pwa-custom-theme-style"></style>
-
-<button id="pwaSettingsToggle" type="button" title="لوحة التحكم والتنسيق"
-  style="display:none;position:fixed;bottom:20px;left:20px;z-index:9998;width:50px;height:50px;border-radius:50%;border:none;background:#0284c7;color:#fff;font-size:22px;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;align-items:center;justify-content:center;">
-  ⚙️
-</button>
-
-<div id="pwaPinOverlay"
-  style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:10000;align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:Tajawal,sans-serif;">
-  <div style="background:#fff;color:#0f172a;width:100%;max-width:320px;border-radius:14px;padding:18px;box-shadow:0 20px 40px rgba(0,0,0,.35);">
-    <h3 style="margin:0 0 8px;font-size:17px;font-weight:700;">إدخال رمز PIN</h3>
-    <p style="margin:0 0 12px;font-size:13px;color:#475569;">أدخل الرمز للوصول إلى لوحة التحكم.</p>
-    <input id="pwaPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••"
-      style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:18px;text-align:center;letter-spacing:6px;box-sizing:border-box;margin-bottom:10px;">
-    <div id="pwaPinError" style="display:none;color:#b91c1c;font-size:12px;margin-bottom:8px;">الرمز غير صحيح.</div>
-    <div style="display:flex;gap:8px;">
-      <button id="pwaPinSubmit" type="button" style="flex:1;padding:9px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">دخول</button>
-      <button id="pwaPinCancel" type="button" style="padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;cursor:pointer;">إلغاء</button>
-    </div>
-  </div>
-</div>
-
-<div id="pwaSettingsOverlay"
-  style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;align-items:center;justify-content:center;padding:12px;direction:rtl;font-family:Tajawal,sans-serif;">
-  <div style="background:#fff;color:#0f172a;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;border-radius:16px;padding:18px;box-shadow:0 20px 40px rgba(0,0,0,.3);">
-    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px;">
-      <h3 style="margin:0;font-size:18px;font-weight:700;">لوحة التحكم والتنسيق الشاملة</h3>
-      <div style="display:flex;gap:6px;">
-        <button id="pwaSettingsLock" type="button" title="إخفاء الزر وقفل الجلسة" style="border:none;background:#fef3c7;color:#92400e;padding:0 10px;height:32px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">إخفاء</button>
-        <button id="pwaSettingsClose" type="button" style="border:none;background:#f1f5f9;color:#334155;width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer;">✕</button>
-      </div>
-    </div>
-
-    <div style="margin-bottom:14px;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
-      <div style="font-weight:700;font-size:14px;margin-bottom:8px;">1. العناوين والنصوص</div>
-      <label style="display:block;font-size:12px;margin-bottom:4px;">العنوان الرئيسي</label>
-      <input id="cfgMainTitle" type="text" placeholder="اتركه فارغاً للإبقاء على الحالي"
-        style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
-      <label style="display:block;font-size:12px;margin-bottom:4px;">العنوان الفرعي / الجهة</label>
-      <input id="cfgSubTitle" type="text" placeholder="اتركه فارغاً للإبقاء على الحالي"
-        style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
-        <input id="cfgEditTextMode" type="checkbox">
-        تفعيل التعديل المباشر لأي عنوان أو نص بالضغط عليه
-      </label>
-    </div>
-
-    <div style="margin-bottom:14px;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
-      <div style="font-weight:700;font-size:14px;margin-bottom:8px;">2. الخطوط والسُمك والمحاذاة</div>
-      <label style="display:block;font-size:12px;margin-bottom:4px;">نوع الخط</label>
-      <select id="cfgFontFamily" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;">
-        <option value="'Tajawal', sans-serif">Tajawal (الافتراضي)</option>
-        <option value="'Cairo', sans-serif">Cairo</option>
-        <option value="'Amiri', serif">Amiri</option>
-        <option value="system-ui, -apple-system, sans-serif">خط النظام</option>
-      </select>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-        <div>
-          <label style="display:block;font-size:12px;margin-bottom:4px;">حجم الخط العام: <span id="lblBaseSize">15</span>px</label>
-          <input id="cfgBaseSize" type="range" min="12" max="22" value="15" style="width:100%;">
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;margin-bottom:4px;">حجم العناوين: <span id="lblHeadingSize">22</span>px</label>
-          <input id="cfgHeadingSize" type="range" min="16" max="34" value="22" style="width:100%;">
-        </div>
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div>
-          <label style="display:block;font-size:12px;margin-bottom:4px;">سُمك الخط (Bold)</label>
-          <select id="cfgFontWeight" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;">
-            <option value="400">عادي (400)</option>
-            <option value="500">متوسط (500)</option>
-            <option value="700" selected>عريض Bold (700)</option>
-            <option value="800">أعرض (800)</option>
-          </select>
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;margin-bottom:4px;">محاذاة العناوين</label>
-          <select id="cfgHeadingAlign" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;">
-            <option value="right">يمين</option>
-            <option value="center">وسط</option>
-            <option value="left">يسار</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <div style="margin-bottom:14px;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
-      <div style="font-weight:700;font-size:14px;margin-bottom:8px;">3. ألوان البطاقات وتصميمها</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
-          خلفية الصفحة <input id="cfgBgColor" type="color" value="#f1f5f9">
-        </label>
-        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
-          خلفية البطاقات <input id="cfgCardBg" type="color" value="#ffffff">
-        </label>
-        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
-          لون النصوص <input id="cfgTextColor" type="color" value="#0f172a">
-        </label>
-        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
-          لون الحدود <input id="cfgBorderColor" type="color" value="#e2e8f0">
-        </label>
-        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
-          اللون الأساسي <input id="cfgAccentColor" type="color" value="#0284c7">
-        </label>
-        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
-          لون العناوين <input id="cfgHeadingColor" type="color" value="#0f172a">
-        </label>
-      </div>
-      <label style="display:block;font-size:12px;margin-bottom:4px;">استدارة حواف البطاقات: <span id="lblRadius">12</span>px</label>
-      <input id="cfgRadius" type="range" min="0" max="28" value="12" style="width:100%;">
-    </div>
-
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button id="pwaSettingsSave" type="button" style="flex:1;padding:10px;border:none;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">حفظ وتطبيق</button>
-      <button id="pwaSettingsCopy" type="button" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-weight:700;cursor:pointer;">نسخ JSON</button>
-      <button id="pwaSettingsReset" type="button" style="padding:10px 12px;border:none;border-radius:10px;background:#fee2e2;color:#b91c1c;font-weight:700;cursor:pointer;">استعادة الافتراضي</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(function () {
-  const SETTINGS_KEY = 'pwa_water_tracker_settings_v1';
-  const ADMIN_FLAG_KEY = 'pwa_water_admin_visible_v1';
-  const ADMIN_PIN = '2026';
-
-  const styleEl = document.getElementById('pwa-custom-theme-style');
-  const toggleBtn = document.getElementById('pwaSettingsToggle');
-  const pinOverlay = document.getElementById('pwaPinOverlay');
-  const pinInput = document.getElementById('pwaPinInput');
-  const pinError = document.getElementById('pwaPinError');
-  const overlay = document.getElementById('pwaSettingsOverlay');
-
-  const defaults = {
-    mainTitle: '',
-    subTitle: '',
-    fontFamily: "'Tajawal', sans-serif",
-    baseSize: 15,
-    headingSize: 22,
-    fontWeight: '700',
-    headingAlign: 'right',
-    bgColor: '#f1f5f9',
-    cardBg: '#ffffff',
-    textColor: '#0f172a',
-    borderColor: '#e2e8f0',
-    accentColor: '#0284c7',
-    headingColor: '#0f172a',
-    radius: 12,
-    editTextMode: false
-  };
-
-  function revealToggle() {
-    sessionStorage.setItem(ADMIN_FLAG_KEY, '1');
-    toggleBtn.style.display = 'flex';
-  }
-
-  function hideToggle() {
-    sessionStorage.removeItem(ADMIN_FLAG_KEY);
-    toggleBtn.style.display = 'none';
-    overlay.style.display = 'none';
-  }
-
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('admin') === '1' || sessionStorage.getItem(ADMIN_FLAG_KEY) === '1') {
-    revealToggle();
-  }
-
-  // ضغطة مطولة على العنوان الرئيسي لإظهار زر التحكم
-  const titleTarget = document.querySelector('h1') || document.body;
-  let pressTimer = null;
-  const startPress = () => {
-    pressTimer = setTimeout(() => {
-      revealToggle();
-      openPinModal();
-    }, 1500);
-  };
-  const cancelPress = () => {
-    if (pressTimer) clearTimeout(pressTimer);
-  };
-  titleTarget.addEventListener('pointerdown', startPress);
-  titleTarget.addEventListener('pointerup', cancelPress);
-  titleTarget.addEventListener('pointerleave', cancelPress);
-  titleTarget.addEventListener('pointercancel', cancelPress);
-
-  function loadSettings() {
-    try {
-      const raw = localStorage.getItem(SETTINGS_KEY);
-      return raw ? { ...defaults, ...JSON.parse(raw) } : { ...defaults };
-    } catch (_) {
-      return { ...defaults };
-    }
-  }
-
-  function applySettings(cfg) {
-    if (cfg.fontFamily.includes('Cairo') && !document.getElementById('font-cairo')) {
-      const link = document.createElement('link');
-      link.id = 'font-cairo';
-      link.rel = 'stylesheet';
-      link.href = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800&display=swap';
-      document.head.appendChild(link);
-    }
-    if (cfg.fontFamily.includes('Amiri') && !document.getElementById('font-amiri')) {
-      const link = document.createElement('link');
-      link.id = 'font-amiri';
-      link.rel = 'stylesheet';
-      link.href = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap';
-      document.head.appendChild(link);
-    }
-
-    styleEl.textContent = `
-      body {
-        font-family: ${cfg.fontFamily} !important;
-        font-size: ${cfg.baseSize}px !important;
-        background-color: ${cfg.bgColor} !important;
-        color: ${cfg.textColor} !important;
+      function fillForm(cfg) {
+        document.getElementById('cfgMainTitle').value = cfg.mainTitle;
+        document.getElementById('cfgSubTitle').value = cfg.subTitle;
+        document.getElementById('cfgEditTextMode').checked = !!cfg.editTextMode;
+        document.getElementById('cfgFontFamily').value = cfg.fontFamily;
+        document.getElementById('cfgBaseSize').value = cfg.baseSize;
+        document.getElementById('lblBaseSize').textContent = cfg.baseSize;
+        document.getElementById('cfgHeadingSize').value = cfg.headingSize;
+        document.getElementById('lblHeadingSize').textContent = cfg.headingSize;
+        document.getElementById('cfgFontWeight').value = cfg.fontWeight;
+        document.getElementById('cfgHeadingAlign').value = cfg.headingAlign;
+        document.getElementById('cfgBgColor').value = cfg.bgColor;
+        document.getElementById('cfgCardBg').value = cfg.cardBg;
+        document.getElementById('cfgTextColor').value = cfg.textColor;
+        document.getElementById('cfgBorderColor').value = cfg.borderColor;
+        document.getElementById('cfgAccentColor').value = cfg.accentColor;
+        document.getElementById('cfgHeadingColor').value = cfg.headingColor;
+        document.getElementById('cfgRadius').value = cfg.radius;
+        document.getElementById('lblRadius').textContent = cfg.radius;
       }
-      h1, h2, h3, h4, .card-title {
-        font-weight: ${cfg.fontWeight} !important;
-        color: ${cfg.headingColor} !important;
-        text-align: ${cfg.headingAlign} !important;
+
+      function readForm() {
+        return {
+          mainTitle: document.getElementById('cfgMainTitle').value.trim(),
+          subTitle: document.getElementById('cfgSubTitle').value.trim(),
+          editTextMode: document.getElementById('cfgEditTextMode').checked,
+          fontFamily: document.getElementById('cfgFontFamily').value,
+          baseSize: Number(document.getElementById('cfgBaseSize').value),
+          headingSize: Number(document.getElementById('cfgHeadingSize').value),
+          fontWeight: document.getElementById('cfgFontWeight').value,
+          headingAlign: document.getElementById('cfgHeadingAlign').value,
+          bgColor: document.getElementById('cfgBgColor').value,
+          cardBg: document.getElementById('cfgCardBg').value,
+          textColor: document.getElementById('cfgTextColor').value,
+          borderColor: document.getElementById('cfgBorderColor').value,
+          accentColor: document.getElementById('cfgAccentColor').value,
+          headingColor: document.getElementById('cfgHeadingColor').value,
+          radius: Number(document.getElementById('cfgRadius').value)
+        };
       }
-      h1 { font-size: ${cfg.headingSize}px !important; }
-      h2 { font-size: ${Math.max(14, cfg.headingSize - 3)}px !important; }
-        .card, .bg-white, section > div, main > div {
-  background-color: ${cfg.cardBg} !important;
-  border-color: ${cfg.borderColor} !important;
-  border-radius: ${cfg.radius}px !important;
-  color: ${cfg.textColor} !important;
-}
 
-      #pwaSettingsToggle, #pwaSettingsSave, #pwaPinSubmit {
-        background-color: ${cfg.accentColor} !important;
+      function openPinModal() {
+        pinInput.value = '';
+        pinError.style.display = 'none';
+        pinOverlay.style.display = 'flex';
+        setTimeout(() => pinInput.focus(), 60);
       }
-    `;
 
-    if (cfg.mainTitle) {
-      const h1 = document.querySelector('h1');
-      if (h1) h1.textContent = cfg.mainTitle;
-    }
-    if (cfg.subTitle) {
-      const sub = document.querySelector('header p, .subtitle, h2');
-      if (sub) sub.textContent = cfg.subTitle;
-    }
-
-    document.querySelectorAll('h1, h2, h3, h4, p, label, th').forEach((el) => {
-      if (overlay.contains(el) || pinOverlay.contains(el)) return;
-      el.contentEditable = cfg.editTextMode ? 'true' : 'false';
-      el.style.outline = cfg.editTextMode ? '1px dashed #0284c7' : '';
-    });
-  }
-
-  function fillForm(cfg) {
-    document.getElementById('cfgMainTitle').value = cfg.mainTitle;
-    document.getElementById('cfgSubTitle').value = cfg.subTitle;
-    document.getElementById('cfgEditTextMode').checked = !!cfg.editTextMode;
-    document.getElementById('cfgFontFamily').value = cfg.fontFamily;
-    document.getElementById('cfgBaseSize').value = cfg.baseSize;
-    document.getElementById('lblBaseSize').textContent = cfg.baseSize;
-    document.getElementById('cfgHeadingSize').value = cfg.headingSize;
-    document.getElementById('lblHeadingSize').textContent = cfg.headingSize;
-    document.getElementById('cfgFontWeight').value = cfg.fontWeight;
-    document.getElementById('cfgHeadingAlign').value = cfg.headingAlign;
-    document.getElementById('cfgBgColor').value = cfg.bgColor;
-    document.getElementById('cfgCardBg').value = cfg.cardBg;
-    document.getElementById('cfgTextColor').value = cfg.textColor;
-    document.getElementById('cfgBorderColor').value = cfg.borderColor;
-    document.getElementById('cfgAccentColor').value = cfg.accentColor;
-    document.getElementById('cfgHeadingColor').value = cfg.headingColor;
-    document.getElementById('cfgRadius').value = cfg.radius;
-    document.getElementById('lblRadius').textContent = cfg.radius;
-  }
-
-  function readForm() {
-    return {
-      mainTitle: document.getElementById('cfgMainTitle').value.trim(),
-      subTitle: document.getElementById('cfgSubTitle').value.trim(),
-      editTextMode: document.getElementById('cfgEditTextMode').checked,
-      fontFamily: document.getElementById('cfgFontFamily').value,
-      baseSize: Number(document.getElementById('cfgBaseSize').value),
-      headingSize: Number(document.getElementById('cfgHeadingSize').value),
-      fontWeight: document.getElementById('cfgFontWeight').value,
-      headingAlign: document.getElementById('cfgHeadingAlign').value,
-      bgColor: document.getElementById('cfgBgColor').value,
-      cardBg: document.getElementById('cfgCardBg').value,
-      textColor: document.getElementById('cfgTextColor').value,
-      borderColor: document.getElementById('cfgBorderColor').value,
-      accentColor: document.getElementById('cfgAccentColor').value,
-      headingColor: document.getElementById('cfgHeadingColor').value,
-      radius: Number(document.getElementById('cfgRadius').value)
-    };
-  }
-
-  function openPinModal() {
-    pinInput.value = '';
-    pinError.style.display = 'none';
-    pinOverlay.style.display = 'flex';
-    setTimeout(() => pinInput.focus(), 50);
-  }
-
-  function verifyPin() {
-    if (pinInput.value.trim() === ADMIN_PIN) {
-      pinOverlay.style.display = 'none';
-      fillForm(loadSettings());
-      overlay.style.display = 'flex';
-    } else {
-      pinError.style.display = 'block';
-    }
-  }
-
-  const current = loadSettings();
-  fillForm(current);
-  applySettings(current);
-
-  toggleBtn.addEventListener('click', openPinModal);
-  document.getElementById('pwaPinSubmit').addEventListener('click', verifyPin);
-  pinInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') verifyPin();
-  });
-  document.getElementById('pwaPinCancel').addEventListener('click', () => {
-    pinOverlay.style.display = 'none';
-  });
-
-  document.getElementById('pwaSettingsLock').addEventListener('click', hideToggle);
-  document.getElementById('pwaSettingsClose').addEventListener('click', () => {
-    overlay.style.display = 'none';
-  });
-
-  ['cfgBaseSize', 'cfgHeadingSize', 'cfgRadius'].forEach((id) => {
-    document.getElementById(id).addEventListener('input', (e) => {
-      const lblId = id.replace('cfg', 'lbl');
-      document.getElementById(lblId).textContent = e.target.value;
-    });
-  });
-
-  document.getElementById('pwaSettingsSave').addEventListener('click', () => {
-    const next = readForm();
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
-    applySettings(next);
-    overlay.style.display = 'none';
-  });
-
-  document.getElementById('pwaSettingsCopy').addEventListener('click', async () => {
-    const text = JSON.stringify(readForm(), null, 2);
-    try {
-      await navigator.clipboard.writeText(text);
-      alert('تم نسخ إعدادات التصميم (JSON)');
-    } catch (_) {
-      prompt('انسخ الإعدادات:', text);
-    }
-  });
-
-  document.getElementById('pwaSettingsReset').addEventListener('click', () => {
-    localStorage.removeItem(SETTINGS_KEY);
-    fillForm(defaults);
-    applySettings(defaults);
-    overlay.style.display = 'none';
-  });
-})();
-</script>
-<!-- زر لوحة التحكم (مخفي افتراضياً) + نافذة PIN + لوحة التنسيق -->
-<style id="pwa-custom-theme-style"></style>
-
-<button id="pwaSettingsToggle" type="button" title="لوحة التحكم والتنسيق"
-  style="display:none;position:fixed;bottom:20px;left:20px;z-index:9998;width:50px;height:50px;border-radius:50%;border:none;background:#0284c7;color:#fff;font-size:22px;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;align-items:center;justify-content:center;">
-  ⚙️
-</button>
-
-<div id="pwaPinOverlay"
-  style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:10000;align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:Tajawal,sans-serif;">
-  <div style="background:#fff;color:#0f172a;width:100%;max-width:320px;border-radius:14px;padding:18px;box-shadow:0 20px 40px rgba(0,0,0,.35);">
-    <h3 style="margin:0 0 8px;font-size:17px;font-weight:700;">إدخال رمز PIN</h3>
-    <p style="margin:0 0 12px;font-size:13px;color:#475569;">أدخل الرمز للوصول إلى لوحة التحكم.</p>
-    <input id="pwaPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••"
-      style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:18px;text-align:center;letter-spacing:6px;box-sizing:border-box;margin-bottom:10px;">
-    <div id="pwaPinError" style="display:none;color:#b91c1c;font-size:12px;margin-bottom:8px;">الرمز غير صحيح.</div>
-    <div style="display:flex;gap:8px;">
-      <button id="pwaPinSubmit" type="button" style="flex:1;padding:9px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">دخول</button>
-      <button id="pwaPinCancel" type="button" style="padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;cursor:pointer;">إلغاء</button>
-    </div>
-  </div>
-</div>
-
-<div id="pwaSettingsOverlay"
-  style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;align-items:center;justify-content:center;padding:12px;direction:rtl;font-family:Tajawal,sans-serif;">
-  <div style="background:#fff;color:#0f172a;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;border-radius:16px;padding:18px;box-shadow:0 20px 40px rgba(0,0,0,.3);">
-    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px;">
-      <h3 style="margin:0;font-size:18px;font-weight:700;">لوحة التحكم والتنسيق الشاملة</h3>
-      <div style="display:flex;gap:6px;">
-        <button id="pwaSettingsLock" type="button" title="إخفاء الزر وقفل الجلسة" style="border:none;background:#fef3c7;color:#92400e;padding:0 10px;height:32px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">إخفاء</button>
-        <button id="pwaSettingsClose" type="button" style="border:none;background:#f1f5f9;color:#334155;width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer;">✕</button>
-      </div>
-    </div>
-
-    <div style="margin-bottom:14px;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
-      <div style="font-weight:700;font-size:14px;margin-bottom:8px;">1. العناوين والنصوص</div>
-      <label style="display:block;font-size:12px;margin-bottom:4px;">العنوان الرئيسي</label>
-      <input id="cfgMainTitle" type="text" placeholder="اتركه فارغاً للإبقاء على الحالي"
-        style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
-      <label style="display:block;font-size:12px;margin-bottom:4px;">العنوان الفرعي / الجهة</label>
-      <input id="cfgSubTitle" type="text" placeholder="اتركه فارغاً للإبقاء على الحالي"
-        style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
-        <input id="cfgEditTextMode" type="checkbox">
-        تفعيل التعديل المباشر لأي عنوان أو نص بالضغط عليه
-      </label>
-    </div>
-
-    <div style="margin-bottom:14px;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
-      <div style="font-weight:700;font-size:14px;margin-bottom:8px;">2. الخطوط والسُمك والمحاذاة</div>
-      <label style="display:block;font-size:12px;margin-bottom:4px;">نوع الخط</label>
-      <select id="cfgFontFamily" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;">
-        <option value="'Tajawal', sans-serif">Tajawal (الافتراضي)</option>
-        <option value="'Cairo', sans-serif">Cairo</option>
-        <option value="'Amiri', serif">Amiri</option>
-        <option value="system-ui, -apple-system, sans-serif">خط النظام</option>
-      </select>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-        <div>
-          <label style="display:block;font-size:12px;margin-bottom:4px;">حجم الخط العام: <span id="lblBaseSize">15</span>px</label>
-          <input id="cfgBaseSize" type="range" min="12" max="22" value="15" style="width:100%;">
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;margin-bottom:4px;">حجم العناوين: <span id="lblHeadingSize">22</span>px</label>
-          <input id="cfgHeadingSize" type="range" min="16" max="34" value="22" style="width:100%;">
-        </div>
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div>
-          <label style="display:block;font-size:12px;margin-bottom:4px;">سُمك الخط (Bold)</label>
-          <select id="cfgFontWeight" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;">
-            <option value="400">عادي (400)</option>
-            <option value="500">متوسط (500)</option>
-            <option value="700" selected>عريض Bold (700)</option>
-            <option value="800">أعرض (800)</option>
-          </select>
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;margin-bottom:4px;">محاذاة العناوين</label>
-          <select id="cfgHeadingAlign" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;">
-            <option value="right">يمين</option>
-            <option value="center">وسط</option>
-            <option value="left">يسار</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <div style="margin-bottom:14px;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
-      <div style="font-weight:700;font-size:14px;margin-bottom:8px;">3. ألوان البطاقات وتصميمها</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
-          خلفية الصفحة <input id="cfgBgColor" type="color" value="#f1f5f9">
-        </label>
-        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
-          خلفية البطاقات <input id="cfgCardBg" type="color" value="#ffffff">
-        </label>
-        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
-          لون النصوص <input id="cfgTextColor" type="color" value="#0f172a">
-        </label>
-        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
-          لون الحدود <input id="cfgBorderColor" type="color" value="#e2e8f0">
-        </label>
-        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
-          اللون الأساسي <input id="cfgAccentColor" type="color" value="#0284c7">
-        </label>
-        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
-          لون العناوين <input id="cfgHeadingColor" type="color" value="#0f172a">
-        </label>
-      </div>
-      <label style="display:block;font-size:12px;margin-bottom:4px;">استدارة حواف البطاقات: <span id="lblRadius">12</span>px</label>
-      <input id="cfgRadius" type="range" min="0" max="28" value="12" style="width:100%;">
-    </div>
-
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button id="pwaSettingsSave" type="button" style="flex:1;padding:10px;border:none;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">حفظ وتطبيق</button>
-      <button id="pwaSettingsCopy" type="button" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-weight:700;cursor:pointer;">نسخ JSON</button>
-      <button id="pwaSettingsReset" type="button" style="padding:10px 12px;border:none;border-radius:10px;background:#fee2e2;color:#b91c1c;font-weight:700;cursor:pointer;">استعادة الافتراضي</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(function () {
-  const SETTINGS_KEY = 'pwa_water_tracker_settings_v1';
-  const ADMIN_FLAG_KEY = 'pwa_water_admin_visible_v1';
-  const ADMIN_PIN = '2026';
-
-  const styleEl = document.getElementById('pwa-custom-theme-style');
-  const toggleBtn = document.getElementById('pwaSettingsToggle');
-  const pinOverlay = document.getElementById('pwaPinOverlay');
-  const pinInput = document.getElementById('pwaPinInput');
-  const pinError = document.getElementById('pwaPinError');
-  const overlay = document.getElementById('pwaSettingsOverlay');
-
-  const defaults = {
-    mainTitle: '',
-    subTitle: '',
-    fontFamily: "'Tajawal', sans-serif",
-    baseSize: 15,
-    headingSize: 22,
-    fontWeight: '700',
-    headingAlign: 'right',
-    bgColor: '#f1f5f9',
-    cardBg: '#ffffff',
-    textColor: '#0f172a',
-    borderColor: '#e2e8f0',
-    accentColor: '#0284c7',
-    headingColor: '#0f172a',
-    radius: 12,
-    editTextMode: false
-  };
-
-  function revealToggle() {
-    sessionStorage.setItem(ADMIN_FLAG_KEY, '1');
-    toggleBtn.style.display = 'flex';
-  }
-
-  function hideToggle() {
-    sessionStorage.removeItem(ADMIN_FLAG_KEY);
-    toggleBtn.style.display = 'none';
-    overlay.style.display = 'none';
-  }
-
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('admin') === '1' || sessionStorage.getItem(ADMIN_FLAG_KEY) === '1') {
-    revealToggle();
-  }
-
-  // ضغطة مطولة على العنوان الرئيسي لإظهار زر التحكم
-  const titleTarget = document.querySelector('h1') || document.body;
-  let pressTimer = null;
-  const startPress = () => {
-    pressTimer = setTimeout(() => {
-      revealToggle();
-      openPinModal();
-    }, 1500);
-  };
-  const cancelPress = () => {
-    if (pressTimer) clearTimeout(pressTimer);
-  };
-  titleTarget.addEventListener('pointerdown', startPress);
-  titleTarget.addEventListener('pointerup', cancelPress);
-  titleTarget.addEventListener('pointerleave', cancelPress);
-  titleTarget.addEventListener('pointercancel', cancelPress);
-
-  function loadSettings() {
-    try {
-      const raw = localStorage.getItem(SETTINGS_KEY);
-      return raw ? { ...defaults, ...JSON.parse(raw) } : { ...defaults };
-    } catch (_) {
-      return { ...defaults };
-    }
-  }
-
-  function applySettings(cfg) {
-    if (cfg.fontFamily.includes('Cairo') && !document.getElementById('font-cairo')) {
-      const link = document.createElement('link');
-      link.id = 'font-cairo';
-      link.rel = 'stylesheet';
-      link.href = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800&display=swap';
-      document.head.appendChild(link);
-    }
-    if (cfg.fontFamily.includes('Amiri') && !document.getElementById('font-amiri')) {
-      const link = document.createElement('link');
-      link.id = 'font-amiri';
-      link.rel = 'stylesheet';
-      link.href = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap';
-      document.head.appendChild(link);
-    }
-
-    styleEl.textContent = `
-      body {
-        font-family: ${cfg.fontFamily} !important;
-        font-size: ${cfg.baseSize}px !important;
-        background-color: ${cfg.bgColor} !important;
-        color: ${cfg.textColor} !important;
-      }
-      h1, h2, h3, h4, .card-title {
-        font-weight: ${cfg.fontWeight} !important;
-        color: ${cfg.headingColor} !important;
-        text-align: ${cfg.headingAlign} !important;
-      }
-      h1 { font-size: ${cfg.headingSize}px !important; }
-      h2 { font-size: ${Math.max(14, cfg.headingSize - 3)}px !important; }
-      .card, .bg-white, section > div, main > div {
-        background-color: ${cfg.cardBg} !important;
-        border-color: ${cfg.borderColor} !important;
-        border-radius: ${cfg.radius}px !important;
-        color: ${cfg.textColor} !important;
-      }
-      #pwaSettingsToggle, #pwaSettingsSave, #pwaPinSubmit {
-        background-color: ${cfg.accentColor} !important;
-      }
-    `;
-
-    if (cfg.mainTitle) {
-      const h1 = document.querySelector('h1');
-      if (h1) h1.textContent = cfg.mainTitle;
-    }
-    if (cfg.subTitle) {
-      const sub = document.querySelector('header p, .subtitle, h2');
-      if (sub) sub.textContent = cfg.subTitle;
-    }
-
-    document.querySelectorAll('h1, h2, h3, h4, p, label, th').forEach((el) => {
-      if (overlay.contains(el) || pinOverlay.contains(el)) return;
-      el.contentEditable = cfg.editTextMode ? 'true' : 'false';
-      el.style.outline = cfg.editTextMode ? '1px dashed #0284c7' : '';
-    });
-  }
-
-  function fillForm(cfg) {
-    document.getElementById('cfgMainTitle').value = cfg.mainTitle;
-    document.getElementById('cfgSubTitle').value = cfg.subTitle;
-    document.getElementById('cfgEditTextMode').checked = !!cfg.editTextMode;
-    document.getElementById('cfgFontFamily').value = cfg.fontFamily;
-    document.getElementById('cfgBaseSize').value = cfg.baseSize;
-    document.getElementById('lblBaseSize').textContent = cfg.baseSize;
-    document.getElementById('cfgHeadingSize').value = cfg.headingSize;
-    document.getElementById('lblHeadingSize').textContent = cfg.headingSize;
-    document.getElementById('cfgFontWeight').value = cfg.fontWeight;
-    document.getElementById('cfgHeadingAlign').value = cfg.headingAlign;
-    document.getElementById('cfgBgColor').value = cfg.bgColor;
-    document.getElementById('cfgCardBg').value = cfg.cardBg;
-    document.getElementById('cfgTextColor').value = cfg.textColor;
-    document.getElementById('cfgBorderColor').value = cfg.borderColor;
-    document.getElementById('cfgAccentColor').value = cfg.accentColor;
-    document.getElementById('cfgHeadingColor').value = cfg.headingColor;
-    document.getElementById('cfgRadius').value = cfg.radius;
-    document.getElementById('lblRadius').textContent = cfg.radius;
-  }
-
-  function readForm() {
-    return {
-      mainTitle: document.getElementById('cfgMainTitle').value.trim(),
-      subTitle: document.getElementById('cfgSubTitle').value.trim(),
-      editTextMode: document.getElementById('cfgEditTextMode').checked,
-      fontFamily: document.getElementById('cfgFontFamily').value,
-      baseSize: Number(document.getElementById('cfgBaseSize').value),
-      headingSize: Number(document.getElementById('cfgHeadingSize').value),
-      fontWeight: document.getElementById('cfgFontWeight').value,
-      headingAlign: document.getElementById('cfgHeadingAlign').value,
-      bgColor: document.getElementById('cfgBgColor').value,
-      cardBg: document.getElementById('cfgCardBg').value,
-      textColor: document.getElementById('cfgTextColor').value,
-      borderColor: document.getElementById('cfgBorderColor').value,
-      accentColor: document.getElementById('cfgAccentColor').value,
-      headingColor: document.getElementById('cfgHeadingColor').value,
-      radius: Number(document.getElementById('cfgRadius').value)
-    };
-  }
-
-  function openPinModal() {
-    pinInput.value = '';
-    pinError.style.display = 'none';
-    pinOverlay.style.display = 'flex';
-    setTimeout(() => pinInput.focus(), 50);
-  }
-
-  function verifyPin() {
-    if (pinInput.value.trim() === ADMIN_PIN) {
-      pinOverlay.style.display = 'none';
-      fillForm(loadSettings());
-      overlay.style.display = 'flex';
-    } else {
-      pinError.style.display = 'block';
-    }
-  }
-
-  const current = loadSettings();
-  fillForm(current);
-  applySettings(current);
-
-  toggleBtn.addEventListener('click', openPinModal);
-  document.getElementById('pwaPinSubmit').addEventListener('click', verifyPin);
-  pinInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') verifyPin();
-  });
-  document.getElementById('pwaPinCancel').addEventListener('click', () => {
-    pinOverlay.style.display = 'none';
-  });
-
-  document.getElementById('pwaSettingsLock').addEventListener('click', hideToggle);
-  document.getElementById('pwaSettingsClose').addEventListener('click', () => {
-    overlay.style.display = 'none';
-  });
-
-  ['cfgBaseSize', 'cfgHeadingSize', 'cfgRadius'].forEach((id) => {
-    document.getElementById(id).addEventListener('input', (e) => {
-      const lblId = id.replace('cfg', 'lbl');
-      document.getElementById(lblId).textContent = e.target.value;
-    });
-  });
-
-  document.getElementById('pwaSettingsSave').addEventListener('click', () => {
-    const next = readForm();
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
-    applySettings(next);
-    overlay.style.display = 'none';
-  });
-
-  document.getElementById('pwaSettingsCopy').addEventListener('click', async () => {
-    const text = JSON.stringify(readForm(), null, 2);
-    try {
-      await navigator.clipboard.writeText(text);
-      alert('تم نسخ إعدادات التصميم (JSON)');
-    } catch (_) {
-      prompt('انسخ الإعدادات:', text);
-    }
-  });
-
-  document.getElementById('pwaSettingsReset').addEventListener('click', () => {
-    localStorage.removeItem(SETTINGS_KEY);
-    fillForm(defaults);
-    applySettings(defaults);
-    overlay.style.display = 'none';
-  });
-})();
-</script>
-<script>
-(function () {
-  const LOGS_KEY = 'pwa_water_tracker_logs_final_v1';
-
-  function readLogs() {
-    try {
-      const raw = localStorage.getItem(LOGS_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (_) {
-      return [];
-    }
-  }
-
-  function writeLogs(logs) {
-    localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
-  }
-
-  document.addEventListener('click', function (e) {
-    const btn = e.target.closest('button, a, [role="button"]');
-    if (!btn) return;
-
-    const text = (btn.textContent || '').trim().toLowerCase();
-    const aria = (btn.getAttribute('aria-label') || '').toLowerCase();
-    const isDelete =
-      btn.dataset.action === 'delete' ||
-      text.includes('حذف') ||
-      text.includes('delete') ||
-      aria.includes('حذف') ||
-      aria.includes('delete');
-
-    if (!isDelete) return;
-
-    const row = btn.closest('tr, [data-row], .log-item, .record-item');
-    if (!row) return;
-
-    const logs = readLogs();
-    if (!logs.length) return;
-
-    // تحديد موقع السجل بالـ data-id أو ترتيب الصف داخل الجدول/القائمة
-    const recordId =
-      btn.dataset.id ||
-      row.dataset.id ||
-      btn.getAttribute('data-index') ||
-      row.getAttribute('data-index');
-
-    let nextLogs = logs;
-    let removed = false;
-
-    if (recordId !== null && recordId !== undefined && recordId !== '') {
-      const asNum = Number(recordId);
-      if (Number.isInteger(asNum) && asNum >= 0 && asNum < logs.length && !logs.some(x => String(x?.id) === String(recordId))) {
-        nextLogs = logs.filter((_, idx) => idx !== asNum);
-        removed = true;
-      } else {
-        const filtered = logs.filter((item) => String(item?.id ?? item?.uuid ?? '') !== String(recordId));
-        if (filtered.length !== logs.length) {
-          nextLogs = filtered;
-          removed = true;
+      function verifyPin() {
+        if (pinInput.value.trim() === ADMIN_PIN) {
+          pinOverlay.style.display = 'none';
+          fillForm(loadSettings());
+          overlay.style.display = 'flex';
+        } else {
+          pinError.style.display = 'block';
         }
       }
-    }
 
-    if (!removed) {
-      const container = row.parentElement;
-      const siblings = container ? Array.from(container.children).filter(el => el.matches('tr, [data-row], .log-item, .record-item')) : [];
-      const domIndex = siblings.indexOf(row);
-      if (domIndex >= 0 && domIndex < logs.length) {
-        nextLogs = logs.filter((_, idx) => idx !== domIndex);
-        removed = true;
-      }
-    }
+      const current = loadSettings();
+      fillForm(current);
+      applySettings(current);
 
-    if (removed) {
-      writeLogs(nextLogs);
-      row.remove();
-    }
-  }, true);
-})();
-</script>
+      toggleBtn.addEventListener('click', openPinModal);
+      document.getElementById('pwaPinSubmit').addEventListener('click', verifyPin);
+      pinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyPin(); });
+      document.getElementById('pwaPinCancel').addEventListener('click', () => { pinOverlay.style.display = 'none'; });
 
+      document.getElementById('pwaSettingsLock').addEventListener('click', hideToggle);
+      document.getElementById('pwaSettingsClose').addEventListener('click', () => { overlay.style.display = 'none'; });
+
+      ['cfgBaseSize', 'cfgHeadingSize', 'cfgRadius'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          document.getElementById(id.replace('cfg', 'lbl')).textContent = e.target.value;
+        });
+      });
+
+      document.getElementById('pwaSettingsSave').addEventListener('click', () => {
+        const next = readForm();
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+        applySettings(next);
+        overlay.style.display = 'none';
+      });
+
+      document.getElementById('pwaSettingsCopy').addEventListener('click', async () => {
+        const text = JSON.stringify(readForm(), null, 2);
+        try { await navigator.clipboard.writeText(text); alert('تم نسخ إعدادات التصميم (JSON)'); }
+        catch (_) { prompt('انسخ الإعدادات:', text); }
+      });
+
+      document.getElementById('pwaSettingsReset').addEventListener('click', () => {
+        localStorage.removeItem(SETTINGS_KEY);
+        fillForm(defaults);
+        applySettings(defaults);
+        overlay.style.display = 'none';
+      });
+    })();
+    </script>
 </body>
 </html>
