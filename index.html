@@ -144,51 +144,50 @@
                 </div>
             </div>
 
-            <!-- أزرار التحكم -->
-            <div class="space-y-2">
+                     <!-- أزرار التحكم (مصغرة ومتناسقة مع مسافة عن العنوان) -->
+            <div class="mt-4 pt-3 border-t border-slate-100 space-y-2">
                 <!-- الصف 1 -->
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-2 gap-1.5">
                     <button type="button" onclick="copyReport()"
-                            class="action-btn-themed w-full py-2.5 px-3 rounded-full bg-[#0b3c5d] text-white text-sm font-bold hover:bg-[#082d46] active:scale-[0.98] transition cursor-pointer">
+                            class="action-btn-themed w-full py-1.5 px-2 rounded-full bg-[#0b3c5d] text-white text-xs font-bold hover:bg-[#082d46] active:scale-[0.98] transition cursor-pointer">
                         نسخ التقرير
                     </button>
                     <button type="button" onclick="saveCurrentDay()"
-                            class="action-btn-themed w-full py-2.5 px-3 rounded-full bg-[#0ea5e9] text-white text-sm font-bold hover:bg-[#0284c7] active:scale-[0.98] transition cursor-pointer">
+                            class="action-btn-themed w-full py-1.5 px-2 rounded-full bg-[#0ea5e9] text-white text-xs font-bold hover:bg-[#0284c7] active:scale-[0.98] transition cursor-pointer">
                         حفظ السجل
                     </button>
                 </div>
                 <!-- الصف 2: التصدير -->
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-3 gap-1.5">
                     <button type="button" onclick="openExcelExportModal()"
-                            class="action-btn-themed w-full py-2 px-2 rounded-full bg-[#15803d] text-white text-xs sm:text-sm font-bold hover:bg-[#166534] active:scale-[0.98] transition cursor-pointer">
+                            class="action-btn-themed w-full py-1.5 px-1.5 rounded-full bg-[#15803d] text-white text-[11px] sm:text-xs font-bold hover:bg-[#166534] active:scale-[0.98] transition cursor-pointer">
                         تصدير Excel
                     </button>
                     <button type="button" onclick="exportCSV()"
-                            class="action-btn-themed w-full py-2 px-2 rounded-full bg-[#0f766e] text-white text-xs sm:text-sm font-bold hover:bg-[#115e59] active:scale-[0.98] transition cursor-pointer">
+                            class="action-btn-themed w-full py-1.5 px-1.5 rounded-full bg-[#0f766e] text-white text-[11px] sm:text-xs font-bold hover:bg-[#115e59] active:scale-[0.98] transition cursor-pointer">
                         تصدير CSV
                     </button>
                     <button type="button" onclick="exportJSON()"
-                            class="action-btn-themed w-full py-2 px-2 rounded-full bg-[#334155] text-white text-xs sm:text-sm font-bold hover:bg-[#1e293b] active:scale-[0.98] transition cursor-pointer">
+                            class="action-btn-themed w-full py-1.5 px-1.5 rounded-full bg-[#334155] text-white text-[11px] sm:text-xs font-bold hover:bg-[#1e293b] active:scale-[0.98] transition cursor-pointer">
                         تصدير JSON
                     </button>
                 </div>
                 <!-- الصف 3: الاستيراد + السجل المحفوظ + مسح الحقول -->
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-3 gap-1.5">
                     <button type="button" onclick="triggerJsonImport()"
-                            class="action-btn-themed w-full py-2 px-2 rounded-full bg-[#0369a1] text-white text-xs font-bold hover:bg-[#075985] active:scale-[0.98] transition cursor-pointer">
+                            class="action-btn-themed w-full py-1.5 px-1.5 rounded-full bg-[#0369a1] text-white text-[11px] sm:text-xs font-bold hover:bg-[#075985] active:scale-[0.98] transition cursor-pointer">
                         استيراد JSON
                     </button>
                     <button type="button" onclick="openLogsModal()"
-                            class="action-btn-themed w-full py-2 px-2 rounded-full bg-[#0b3c5d] text-white text-xs font-bold hover:bg-[#082d46] active:scale-[0.98] transition cursor-pointer">
+                            class="action-btn-themed w-full py-1.5 px-1.5 rounded-full bg-[#0b3c5d] text-white text-[11px] sm:text-xs font-bold hover:bg-[#082d46] active:scale-[0.98] transition cursor-pointer">
                         السجل المحفوظ
                     </button>
                     <button type="button" onclick="confirmClearFields()"
-                            class="action-btn-themed w-full py-2 px-2 rounded-full bg-[#dc2626] text-white text-xs font-bold hover:bg-[#b91c1c] active:scale-[0.98] transition cursor-pointer">
+                            class="action-btn-themed w-full py-1.5 px-1.5 rounded-full bg-[#dc2626] text-white text-[11px] sm:text-xs font-bold hover:bg-[#b91c1c] active:scale-[0.98] transition cursor-pointer">
                         مسح الحقول
                     </button>
                 </div>
             </div>
-        </header>
 
         <!-- 2. البطاقات الأربع العلوية للملخص اليومي -->
         <section class="grid grid-cols-2 gap-2.5">
