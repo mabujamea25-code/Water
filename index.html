@@ -1733,6 +1733,368 @@
   }, true);
 })();
 </script>
+<!-- زر لوحة التحكم (مخفي افتراضياً) + نافذة PIN + لوحة التنسيق -->
+<style id="pwa-custom-theme-style"></style>
+
+<button id="pwaSettingsToggle" type="button" title="لوحة التحكم والتنسيق"
+  style="display:none;position:fixed;bottom:20px;left:20px;z-index:9998;width:50px;height:50px;border-radius:50%;border:none;background:#0284c7;color:#fff;font-size:22px;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;align-items:center;justify-content:center;">
+  ⚙️
+</button>
+
+<div id="pwaPinOverlay"
+  style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:10000;align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:Tajawal,sans-serif;">
+  <div style="background:#fff;color:#0f172a;width:100%;max-width:320px;border-radius:14px;padding:18px;box-shadow:0 20px 40px rgba(0,0,0,.35);">
+    <h3 style="margin:0 0 8px;font-size:17px;font-weight:700;">إدخال رمز PIN</h3>
+    <p style="margin:0 0 12px;font-size:13px;color:#475569;">أدخل الرمز للوصول إلى لوحة التحكم.</p>
+    <input id="pwaPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••"
+      style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:18px;text-align:center;letter-spacing:6px;box-sizing:border-box;margin-bottom:10px;">
+    <div id="pwaPinError" style="display:none;color:#b91c1c;font-size:12px;margin-bottom:8px;">الرمز غير صحيح.</div>
+    <div style="display:flex;gap:8px;">
+      <button id="pwaPinSubmit" type="button" style="flex:1;padding:9px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">دخول</button>
+      <button id="pwaPinCancel" type="button" style="padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;cursor:pointer;">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="pwaSettingsOverlay"
+  style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;align-items:center;justify-content:center;padding:12px;direction:rtl;font-family:Tajawal,sans-serif;">
+  <div style="background:#fff;color:#0f172a;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;border-radius:16px;padding:18px;box-shadow:0 20px 40px rgba(0,0,0,.3);">
+    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px;">
+      <h3 style="margin:0;font-size:18px;font-weight:700;">لوحة التحكم والتنسيق الشاملة</h3>
+      <div style="display:flex;gap:6px;">
+        <button id="pwaSettingsLock" type="button" title="إخفاء الزر وقفل الجلسة" style="border:none;background:#fef3c7;color:#92400e;padding:0 10px;height:32px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">إخفاء</button>
+        <button id="pwaSettingsClose" type="button" style="border:none;background:#f1f5f9;color:#334155;width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer;">✕</button>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+      <div style="font-weight:700;font-size:14px;margin-bottom:8px;">1. العناوين والنصوص</div>
+      <label style="display:block;font-size:12px;margin-bottom:4px;">العنوان الرئيسي</label>
+      <input id="cfgMainTitle" type="text" placeholder="اتركه فارغاً للإبقاء على الحالي"
+        style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
+      <label style="display:block;font-size:12px;margin-bottom:4px;">العنوان الفرعي / الجهة</label>
+      <input id="cfgSubTitle" type="text" placeholder="اتركه فارغاً للإبقاء على الحالي"
+        style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+        <input id="cfgEditTextMode" type="checkbox">
+        تفعيل التعديل المباشر لأي عنوان أو نص بالضغط عليه
+      </label>
+    </div>
+
+    <div style="margin-bottom:14px;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+      <div style="font-weight:700;font-size:14px;margin-bottom:8px;">2. الخطوط والسُمك والمحاذاة</div>
+      <label style="display:block;font-size:12px;margin-bottom:4px;">نوع الخط</label>
+      <select id="cfgFontFamily" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;">
+        <option value="'Tajawal', sans-serif">Tajawal (الافتراضي)</option>
+        <option value="'Cairo', sans-serif">Cairo</option>
+        <option value="'Amiri', serif">Amiri</option>
+        <option value="system-ui, -apple-system, sans-serif">خط النظام</option>
+      </select>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <div>
+          <label style="display:block;font-size:12px;margin-bottom:4px;">حجم الخط العام: <span id="lblBaseSize">15</span>px</label>
+          <input id="cfgBaseSize" type="range" min="12" max="22" value="15" style="width:100%;">
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;margin-bottom:4px;">حجم العناوين: <span id="lblHeadingSize">22</span>px</label>
+          <input id="cfgHeadingSize" type="range" min="16" max="34" value="22" style="width:100%;">
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="display:block;font-size:12px;margin-bottom:4px;">سُمك الخط (Bold)</label>
+          <select id="cfgFontWeight" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;">
+            <option value="400">عادي (400)</option>
+            <option value="500">متوسط (500)</option>
+            <option value="700" selected>عريض Bold (700)</option>
+            <option value="800">أعرض (800)</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;margin-bottom:4px;">محاذاة العناوين</label>
+          <select id="cfgHeadingAlign" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;">
+            <option value="right">يمين</option>
+            <option value="center">وسط</option>
+            <option value="left">يسار</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
+      <div style="font-weight:700;font-size:14px;margin-bottom:8px;">3. ألوان البطاقات وتصميمها</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+          خلفية الصفحة <input id="cfgBgColor" type="color" value="#f1f5f9">
+        </label>
+        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+          خلفية البطاقات <input id="cfgCardBg" type="color" value="#ffffff">
+        </label>
+        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+          لون النصوص <input id="cfgTextColor" type="color" value="#0f172a">
+        </label>
+        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+          لون الحدود <input id="cfgBorderColor" type="color" value="#e2e8f0">
+        </label>
+        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+          اللون الأساسي <input id="cfgAccentColor" type="color" value="#0284c7">
+        </label>
+        <label style="font-size:12px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;">
+          لون العناوين <input id="cfgHeadingColor" type="color" value="#0f172a">
+        </label>
+      </div>
+      <label style="display:block;font-size:12px;margin-bottom:4px;">استدارة حواف البطاقات: <span id="lblRadius">12</span>px</label>
+      <input id="cfgRadius" type="range" min="0" max="28" value="12" style="width:100%;">
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="pwaSettingsSave" type="button" style="flex:1;padding:10px;border:none;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;cursor:pointer;">حفظ وتطبيق</button>
+      <button id="pwaSettingsCopy" type="button" style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-weight:700;cursor:pointer;">نسخ JSON</button>
+      <button id="pwaSettingsReset" type="button" style="padding:10px 12px;border:none;border-radius:10px;background:#fee2e2;color:#b91c1c;font-weight:700;cursor:pointer;">استعادة الافتراضي</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const SETTINGS_KEY = 'pwa_water_tracker_settings_v1';
+  const ADMIN_FLAG_KEY = 'pwa_water_admin_visible_v1';
+  const ADMIN_PIN = '2026';
+
+  const styleEl = document.getElementById('pwa-custom-theme-style');
+  const toggleBtn = document.getElementById('pwaSettingsToggle');
+  const pinOverlay = document.getElementById('pwaPinOverlay');
+  const pinInput = document.getElementById('pwaPinInput');
+  const pinError = document.getElementById('pwaPinError');
+  const overlay = document.getElementById('pwaSettingsOverlay');
+
+  const defaults = {
+    mainTitle: '',
+    subTitle: '',
+    fontFamily: "'Tajawal', sans-serif",
+    baseSize: 15,
+    headingSize: 22,
+    fontWeight: '700',
+    headingAlign: 'right',
+    bgColor: '#f1f5f9',
+    cardBg: '#ffffff',
+    textColor: '#0f172a',
+    borderColor: '#e2e8f0',
+    accentColor: '#0284c7',
+    headingColor: '#0f172a',
+    radius: 12,
+    editTextMode: false
+  };
+
+  function revealToggle() {
+    sessionStorage.setItem(ADMIN_FLAG_KEY, '1');
+    toggleBtn.style.display = 'flex';
+  }
+
+  function hideToggle() {
+    sessionStorage.removeItem(ADMIN_FLAG_KEY);
+    toggleBtn.style.display = 'none';
+    overlay.style.display = 'none';
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('admin') === '1' || sessionStorage.getItem(ADMIN_FLAG_KEY) === '1') {
+    revealToggle();
+  }
+
+  // ضغطة مطولة على العنوان الرئيسي لإظهار زر التحكم
+  const titleTarget = document.querySelector('h1') || document.body;
+  let pressTimer = null;
+  const startPress = () => {
+    pressTimer = setTimeout(() => {
+      revealToggle();
+      openPinModal();
+    }, 1500);
+  };
+  const cancelPress = () => {
+    if (pressTimer) clearTimeout(pressTimer);
+  };
+  titleTarget.addEventListener('pointerdown', startPress);
+  titleTarget.addEventListener('pointerup', cancelPress);
+  titleTarget.addEventListener('pointerleave', cancelPress);
+  titleTarget.addEventListener('pointercancel', cancelPress);
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      return raw ? { ...defaults, ...JSON.parse(raw) } : { ...defaults };
+    } catch (_) {
+      return { ...defaults };
+    }
+  }
+
+  function applySettings(cfg) {
+    if (cfg.fontFamily.includes('Cairo') && !document.getElementById('font-cairo')) {
+      const link = document.createElement('link');
+      link.id = 'font-cairo';
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800&display=swap';
+      document.head.appendChild(link);
+    }
+    if (cfg.fontFamily.includes('Amiri') && !document.getElementById('font-amiri')) {
+      const link = document.createElement('link');
+      link.id = 'font-amiri';
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap';
+      document.head.appendChild(link);
+    }
+
+    styleEl.textContent = `
+      body {
+        font-family: ${cfg.fontFamily} !important;
+        font-size: ${cfg.baseSize}px !important;
+        background-color: ${cfg.bgColor} !important;
+        color: ${cfg.textColor} !important;
+      }
+      h1, h2, h3, h4, .card-title {
+        font-weight: ${cfg.fontWeight} !important;
+        color: ${cfg.headingColor} !important;
+        text-align: ${cfg.headingAlign} !important;
+      }
+      h1 { font-size: ${cfg.headingSize}px !important; }
+      h2 { font-size: ${Math.max(14, cfg.headingSize - 3)}px !important; }
+      .card, .bg-white, section > div, main > div {
+        background-color: ${cfg.cardBg} !important;
+        border-color: ${cfg.borderColor} !important;
+        border-radius: ${cfg.radius}px !important;
+        color: ${cfg.textColor} !important;
+      }
+      #pwaSettingsToggle, #pwaSettingsSave, #pwaPinSubmit {
+        background-color: ${cfg.accentColor} !important;
+      }
+    `;
+
+    if (cfg.mainTitle) {
+      const h1 = document.querySelector('h1');
+      if (h1) h1.textContent = cfg.mainTitle;
+    }
+    if (cfg.subTitle) {
+      const sub = document.querySelector('header p, .subtitle, h2');
+      if (sub) sub.textContent = cfg.subTitle;
+    }
+
+    document.querySelectorAll('h1, h2, h3, h4, p, label, th').forEach((el) => {
+      if (overlay.contains(el) || pinOverlay.contains(el)) return;
+      el.contentEditable = cfg.editTextMode ? 'true' : 'false';
+      el.style.outline = cfg.editTextMode ? '1px dashed #0284c7' : '';
+    });
+  }
+
+  function fillForm(cfg) {
+    document.getElementById('cfgMainTitle').value = cfg.mainTitle;
+    document.getElementById('cfgSubTitle').value = cfg.subTitle;
+    document.getElementById('cfgEditTextMode').checked = !!cfg.editTextMode;
+    document.getElementById('cfgFontFamily').value = cfg.fontFamily;
+    document.getElementById('cfgBaseSize').value = cfg.baseSize;
+    document.getElementById('lblBaseSize').textContent = cfg.baseSize;
+    document.getElementById('cfgHeadingSize').value = cfg.headingSize;
+    document.getElementById('lblHeadingSize').textContent = cfg.headingSize;
+    document.getElementById('cfgFontWeight').value = cfg.fontWeight;
+    document.getElementById('cfgHeadingAlign').value = cfg.headingAlign;
+    document.getElementById('cfgBgColor').value = cfg.bgColor;
+    document.getElementById('cfgCardBg').value = cfg.cardBg;
+    document.getElementById('cfgTextColor').value = cfg.textColor;
+    document.getElementById('cfgBorderColor').value = cfg.borderColor;
+    document.getElementById('cfgAccentColor').value = cfg.accentColor;
+    document.getElementById('cfgHeadingColor').value = cfg.headingColor;
+    document.getElementById('cfgRadius').value = cfg.radius;
+    document.getElementById('lblRadius').textContent = cfg.radius;
+  }
+
+  function readForm() {
+    return {
+      mainTitle: document.getElementById('cfgMainTitle').value.trim(),
+      subTitle: document.getElementById('cfgSubTitle').value.trim(),
+      editTextMode: document.getElementById('cfgEditTextMode').checked,
+      fontFamily: document.getElementById('cfgFontFamily').value,
+      baseSize: Number(document.getElementById('cfgBaseSize').value),
+      headingSize: Number(document.getElementById('cfgHeadingSize').value),
+      fontWeight: document.getElementById('cfgFontWeight').value,
+      headingAlign: document.getElementById('cfgHeadingAlign').value,
+      bgColor: document.getElementById('cfgBgColor').value,
+      cardBg: document.getElementById('cfgCardBg').value,
+      textColor: document.getElementById('cfgTextColor').value,
+      borderColor: document.getElementById('cfgBorderColor').value,
+      accentColor: document.getElementById('cfgAccentColor').value,
+      headingColor: document.getElementById('cfgHeadingColor').value,
+      radius: Number(document.getElementById('cfgRadius').value)
+    };
+  }
+
+  function openPinModal() {
+    pinInput.value = '';
+    pinError.style.display = 'none';
+    pinOverlay.style.display = 'flex';
+    setTimeout(() => pinInput.focus(), 50);
+  }
+
+  function verifyPin() {
+    if (pinInput.value.trim() === ADMIN_PIN) {
+      pinOverlay.style.display = 'none';
+      fillForm(loadSettings());
+      overlay.style.display = 'flex';
+    } else {
+      pinError.style.display = 'block';
+    }
+  }
+
+  const current = loadSettings();
+  fillForm(current);
+  applySettings(current);
+
+  toggleBtn.addEventListener('click', openPinModal);
+  document.getElementById('pwaPinSubmit').addEventListener('click', verifyPin);
+  pinInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') verifyPin();
+  });
+  document.getElementById('pwaPinCancel').addEventListener('click', () => {
+    pinOverlay.style.display = 'none';
+  });
+
+  document.getElementById('pwaSettingsLock').addEventListener('click', hideToggle);
+  document.getElementById('pwaSettingsClose').addEventListener('click', () => {
+    overlay.style.display = 'none';
+  });
+
+  ['cfgBaseSize', 'cfgHeadingSize', 'cfgRadius'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', (e) => {
+      const lblId = id.replace('cfg', 'lbl');
+      document.getElementById(lblId).textContent = e.target.value;
+    });
+  });
+
+  document.getElementById('pwaSettingsSave').addEventListener('click', () => {
+    const next = readForm();
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
+    applySettings(next);
+    overlay.style.display = 'none';
+  });
+
+  document.getElementById('pwaSettingsCopy').addEventListener('click', async () => {
+    const text = JSON.stringify(readForm(), null, 2);
+    try {
+      await navigator.clipboard.writeText(text);
+      alert('تم نسخ إعدادات التصميم (JSON)');
+    } catch (_) {
+      prompt('انسخ الإعدادات:', text);
+    }
+  });
+
+  document.getElementById('pwaSettingsReset').addEventListener('click', () => {
+    localStorage.removeItem(SETTINGS_KEY);
+    fillForm(defaults);
+    applySettings(defaults);
+    overlay.style.display = 'none';
+  });
+})();
+</script>
 
 </body>
 </html>
