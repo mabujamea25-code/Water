@@ -1457,6 +1457,10 @@ levelStart: '', levelEnd: '', levelTimeFrom: '', levelTimeTo: '', levelNote: '',
                 inputIds.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
                 const areaEl = document.getElementById('emergencyArea');
                 if (areaEl) areaEl.value = 'عبسان الجديدة';
+                state.morningZoneStatus = 'normal';
+const statusEl = document.getElementById('morningZoneStatus');
+if (statusEl) statusEl.value = 'normal';
+
                 try { localStorage.removeItem(STORAGE_DRAFT_KEY); } catch (e) {}
                 syncInputsFromState(); updateUI(); renderBottomLogs(); renderCumulativeBox();
                 showToast('تم تصفير التاريخ والمسودة مع الإبقاء على السجلات');
