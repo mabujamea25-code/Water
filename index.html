@@ -1178,13 +1178,22 @@ levelStart: '', levelEnd: '', levelTimeFrom: '', levelTimeTo: '', levelNote: '',
         function buildReportText(c) {
             const dateEl = document.getElementById('reportDate');
             const dateStr = dateEl ? dateEl.value : '';
-            return [
-                `التاريخ: ${dateStr}`,
-                `خان يونس — البلد + الخط الناقل: ${fmt(c.zone1)} m³`,
-                `بلدية القرارة: ${fmt(c.zone2)} m³`,
-                `خزان السطر: ${fmt(c.zone3)} m³`,
-                `الإجمالي اليومي: ${fmt(c.total)} m³`
-            ].join('\n');
+           const zoneStatusLabels = {
+        fault_z1: 'عطل منطقة 1 (تم تصفير حصتها من المصادر الأربعة)',
+        fault_z2: 'عطل منطقة 2 (تم تصفير حصتها من المصادر الأربعة)',
+        closed_no_valves: 'مغلق: بدون إضافات محابس'
+    };
+    const statusLabel = zoneStatusLabels[state.morningZoneStatus];
+    const lines = [
+        `التاريخ: ${dateStr}`,
+        `خان يونس - البلد + الخط الناقل: ${fmt(c.zone1)} m³`,
+        `بلدية القرارة: ${fmt(c.zone2)} m³`,
+        `خزان السطر: ${fmt(c.zone3)} m³`,
+        `الإجمالي اليومي: ${fmt(c.total)} m³`
+    ];
+    if (statusLabel) lines.push(`حالة المنطقتين (1+2): ${statusLabel}`);
+    return lines.join('\n');
+     
         }
 
         function copyReport() {
