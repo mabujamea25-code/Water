@@ -1083,6 +1083,27 @@ levelStart: '', levelEnd: '', levelTimeFrom: '', levelTimeTo: '', levelNote: '',
                 }
                 if (levelHours > 0) { levelAddonZ1 = 100 * levelHours; levelAddonZ2 = 50 * levelHours; }
             }
+            const zoneStatus = state.morningZoneStatus || 'normal';
+            if (zoneStatus === 'fault_z1') {
+                morningZ1 = 0;
+                saterAddonZ1 = 0;
+                convAddonZ1 = 0;
+                levelAddonZ1 = 0;
+            } else if (zoneStatus === 'fault_z2') {
+                morningZ2 = 0;
+                saterAddonZ2 = 0;
+                convAddonZ2 = 0;
+                levelAddonZ2 = 0;
+            } else if (zoneStatus === 'closed_no_valves') {
+                morningZ1 = 0;
+                morningZ2 = 0;
+                saterAddonZ1 = 0;
+                saterAddonZ2 = 0;
+                convAddonZ1 = 0;
+                convAddonZ2 = 0;
+                levelAddonZ1 = 0;
+                levelAddonZ2 = 0;
+            }
 
             const zone1 = morningZ1 + saterAddonZ1 + convAddonZ1 + levelAddonZ1;
             const zone2 = morningZ2 + saterAddonZ2 + convAddonZ2 + levelAddonZ2;
