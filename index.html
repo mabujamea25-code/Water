@@ -409,6 +409,17 @@
                            class="w-full h-11 px-3 rounded-xl border border-[#fed7aa] bg-[#fff7ed] text-[#0b3c5d] font-bold text-sm text-center">
                 </div>
             </div>
+                    <div class="flex flex-col items-center mt-2.5">
+          <label for="c1Note" class="w-full text-xs font-bold text-slate-500 mb-1">ملاحظة الفترة الصباحية</label>
+          <input
+            type="text"
+            id="c1Note"
+            placeholder="أضف ملاحظة للفترة الصباحية..."
+            oninput="setField('c1Note', this.value)"
+            class="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-800"
+          />
+        </div>
+
         </section>
 
         <!-- 5. بطاقة «2.1 خزان السطر» -->
@@ -769,7 +780,8 @@
         function initEmptyState() {
             state = {
                 valveMode: 'open',
-                c1TimeFrom: '', c1TimeTo: '', c1Pressure1: '', c1Pressure2: '',
+                c1TimeFrom: '', c1TimeTo: '', c1Pressure1: '', c1Pressure2: '', c1Note: '',
+
                 saterTimeFrom: '', saterTimeTo: '', saterMeterStart: '', saterMeterEnd: '',
                 saterEstimatedVal: '', saterNote: '',
                 saterConvFrom: '', saterConvTo: '', saterConvManualHours: '', saterConvFlowRate: '',
@@ -1396,10 +1408,11 @@ levelStart: '', levelEnd: '', levelTimeFrom: '', levelTimeTo: '', levelNote: '',
                 setDefaultDate();
                 initEmptyState();
                 const inputIds = [
-                    'c1TimeFrom', 'c1TimeTo', 'c1Pressure1', 'c1Pressure2',
+                
+                    'c1TimeFrom', 'c1TimeTo', 'c1Pressure1', 'c1Pressure2', 'c1Note',
+
                     'saterTimeFrom', 'saterTimeTo', 'saterMeterStart', 'saterMeterEnd',
-                    'saterEstimatedVal', 'saterNote', 'saterConvFrom', 'saterConvTo',
-                    'saterConvManualHours', 'saterConvFlowRate',
+        
                             'saterConvManualHours', 'saterConvFlowRate', 'convNote',
 
     
