@@ -1037,24 +1037,26 @@ levelStart: '', levelEnd: '', levelTimeFrom: '', levelTimeTo: '', levelNote: '',
             const levelHours = computeHours(state.levelTimeFrom, state.levelTimeTo, '');
             const levelRate = levelHours > 0 ? levelTotal / levelHours : 0;
 
-            const isOpen = (state.valveMode || 'open') === 'open';
-            let saterAddonZ1 = 0, saterAddonZ2 = 0;
-            if (isOpen && saterHours > 0) {
-                if (flowRate >= 250 && flowRate <= 350) { saterAddonZ1 = 70 * saterHours; saterAddonZ2 = 30 * saterHours; }
-                else if (flowRate > 350 && flowRate <= 600) { saterAddonZ1 = 120 * saterHours; saterAddonZ2 = 50 * saterHours; }
+                     const isOpen = (state.valveMode || 'open') === 'open';
+            let saterAddonZ1 = 0, saterAddonZ2 = 0, convAddonZ1 = 0, convAddonZ2 = 0, levelAddonZ1 = 0, levelAddonZ2 = 0;
+
+            if (isOpen) {
+                if (saterHours > 0) {
+                    if (flowRate >= 250 && flowRate <= 350) { saterAddonZ1 = 70 * saterHours; saterAddonZ2 = 30 * saterHours; }
+                    else if (flowRate > 350 && flowRate <= 600) { saterAddonZ1 = 120 * saterHours; saterAddonZ2 = 50 * saterHours; }
+                }
+                if (convHours > 0) {
+                    if (convFlow >= 250 && convFlow <= 350) { convAddonZ1 = 110 * convHours; convAddonZ2 = 50 * convHours; }
+                    else if (convFlow > 350 && convFlow <= 600) { convAddonZ1 = 70 * convHours; convAddonZ2 = 30 * convHours; }
+                }
+                if (levelHours > 0) { levelAddonZ1 = 100 * levelHours; levelAddonZ2 = 50 * levelHours; }
             }
-            let convAddonZ1 = 0, convAddonZ2 = 0;
-            if (isOpen && convHours > 0) {
-                if (convFlow >= 250 && convFlow <= 350) { convAddonZ1 = 110 * convHours; convAddonZ2 = 50 * convHours; }
-                else if (convFlow > 350 && convFlow <= 600) { convAddonZ1 = 70 * convHours; convAddonZ2 = 30 * convHours; }
-            }
-            let levelAddonZ1 = 0, levelAddonZ2 = 0;
-            if (isOpen && levelHours > 0) { levelAddonZ1 = 100 * levelHours; levelAddonZ2 = 50 * levelHours; }
 
             const zone1 = morningZ1 + saterAddonZ1 + convAddonZ1 + levelAddonZ1;
             const zone2 = morningZ2 + saterAddonZ2 + convAddonZ2 + levelAddonZ2;
             const zone3 = saterTotal + levelTotal;
             const total = zone1 + zone2 + zone3;
+
 
             return {
                 morningTotal, meterDiff, estVal, flowRate, convQty, saterNet, saterTotal,
