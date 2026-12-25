@@ -502,6 +502,17 @@
                         </div>
                     </div>
                 </div>
+                        <div class="flex flex-col items-center mt-2.5">
+          <label for="convNote" class="w-full text-xs font-bold text-slate-500 mb-1">ملاحظة التحويل</label>
+          <input
+            type="text"
+            id="convNote"
+            placeholder="أضف ملاحظة للتحويل على الشبكة..."
+            oninput="setField('convNote', this.value)"
+            class="w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-800"
+          />
+        </div>
+
             </div>
 
             <!-- شريط الملخص السفلي الرباعي -->
@@ -762,8 +773,10 @@
                 saterTimeFrom: '', saterTimeTo: '', saterMeterStart: '', saterMeterEnd: '',
                 saterEstimatedVal: '', saterNote: '',
                 saterConvFrom: '', saterConvTo: '', saterConvManualHours: '', saterConvFlowRate: '',
+            
+convNote: '',
+levelStart: '', levelEnd: '', levelTimeFrom: '', levelTimeTo: '', levelNote: '',
  
-                        levelStart: '', levelEnd: '', levelTimeFrom: '', levelTimeTo: '', levelNote: '',
                 emergency: {
                     enabled: false, status: 'none', area: 'عبسان الجديدة',
                     startTime: '', endTime: '', reason: '', action: ''
@@ -1387,7 +1400,11 @@
                     'saterTimeFrom', 'saterTimeTo', 'saterMeterStart', 'saterMeterEnd',
                     'saterEstimatedVal', 'saterNote', 'saterConvFrom', 'saterConvTo',
                     'saterConvManualHours', 'saterConvFlowRate',
-                    'levelStart', 'levelEnd', 'levelTimeFrom', 'levelTimeTo',
+                            'saterConvManualHours', 'saterConvFlowRate', 'convNote',
+
+    
+                    'levelStart', 'levelEnd', 'levelTimeFrom', 'levelTimeTo', 'levelNote',
+
                     'emergencyStart', 'emergencyEnd', 'emergencyReason', 'emergencyAction'
                 ];
                 inputIds.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
