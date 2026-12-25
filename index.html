@@ -1180,8 +1180,9 @@ levelStart: '', levelEnd: '', levelTimeFrom: '', levelTimeTo: '', levelNote: '',
             const dateEl = document.getElementById('reportDate');
             const dateStr = dateEl ? dateEl.value : '';
            const zoneStatusLabels = {
-        fault_z1: 'عطل منطقة 1 (تم تصفير حصتها من المصادر الأربعة)',
-        fault_z2: 'عطل منطقة 2 (تم تصفير حصتها من المصادر الأربعة)',
+        fault_z1: 'عطل منطقة خان يونس البلد (تم تصفير حصتها من المصادر الأربعة)',
+fault_z2: 'عطل منطقة القرارة (تم تصفير حصتها من المصادر الأربعة)',
+
         closed_no_valves: 'مغلق: بدون إضافات محابس'
     };
     const statusLabel = zoneStatusLabels[state.morningZoneStatus];
@@ -1192,7 +1193,8 @@ levelStart: '', levelEnd: '', levelTimeFrom: '', levelTimeTo: '', levelNote: '',
         `خزان السطر: ${fmt(c.zone3)} m³`,
         `الإجمالي اليومي: ${fmt(c.total)} m³`
     ];
-    if (statusLabel) lines.push(`حالة المنطقتين (1+2): ${statusLabel}`);
+    if (statusLabel) lines.push(`حالة خان يونس البلد + القرارة: ${statusLabel}`);
+
     return lines.join('\n');
      
         }
